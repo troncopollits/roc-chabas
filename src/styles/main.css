@@ -69,6 +69,58 @@ a:hover {
   color: #163f3d;
 }
 
+.btn {
+  display: inline-block;
+  font-family: "Source Sans 3 Variable", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  text-align: center;
+  padding: 14px 24px;
+  border-radius: 2px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.btn--accent {
+  background: #1f5a57;
+  color: #fff;
+}
+.btn--accent:hover {
+  background: #163f3d;
+  color: #fff;
+}
+.btn--dark {
+  background: #14283a;
+  color: #f7f5f0;
+}
+.btn--dark:hover {
+  background: #13324d;
+  color: #f7f5f0;
+}
+.btn--outline {
+  border-color: #14283a;
+  color: #14283a;
+  background: transparent;
+}
+.btn--outline:hover {
+  background: #14283a;
+  color: #f7f5f0;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #c9d6e0;
+  border-radius: 2px;
+  background: transparent;
+  color: #13324d;
+  cursor: pointer;
+}
+
 :root {
   --color-primary: #13324d;
   --color-accent: #1f5a57;

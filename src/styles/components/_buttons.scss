@@ -1,0 +1,56 @@
+@use "../abstracts" as *;
+
+.btn {
+  display: inline-block;
+  font-family: $font-sans;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  text-align: center;
+  padding: 14px 24px;
+  border-radius: $radius;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+
+  &--accent {
+    background: $verd-mar;
+    color: #fff;
+  }
+  &--accent:hover {
+    background: $verd-fosc;
+    color: #fff;
+  }
+
+  &--dark {
+    background: $tinta;
+    color: $paper;
+  }
+  &--dark:hover {
+    background: $blau-mar;
+    color: $paper;
+  }
+
+  &--outline {
+    border-color: $tinta;
+    color: $tinta;
+    background: transparent;
+  }
+  &--outline:hover {
+    background: $tinta;
+    color: $paper;
+  }
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid $linia-forta;
+  border-radius: $radius;
+  background: transparent;
+  color: $blau-mar;
+  cursor: pointer;
+}
