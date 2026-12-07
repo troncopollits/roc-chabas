@@ -1,0 +1,24 @@
+// ===== Paleta =====
+$blau-mar: #13324d; // principal
+$verd-mar: #1f5a57; // acento
+$verd-fosc: #163f3d; // hover del acento
+$tinta: #14283a; // texto
+$tinta-suau: #4a5d6c; // texto secundario
+$daurat: #c9a96e; // detalles, solo sobre fondo oscuro
+$paper: #f7f5f0; // fondo
+$boira: #eef3f6; // secciones alternas
+$linia: #dce3e8; // bordes
+$linia-forta: #c9d6e0;
+
+// ===== Tipografías =====
+$font-serif: "Source Serif 4 Variable", Georgia, serif;
+$font-sans: "Source Sans 3 Variable", system-ui, sans-serif;
+
+// ===== Medidas =====
+$max-width: 1200px;
+$radius: 2px;
+$breakpoints: (
+  "sm": 600px,
+  "md": 900px,
+  "lg": 1200px,
+);
