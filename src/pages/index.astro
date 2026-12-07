@@ -1,11 +1,14 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<BaseLayout>
+  <main style="padding: 48px 20px; max-width: 1200px; margin: 0 auto;">
+    <h1>Llengua, cultura i memòria valencianes</h1>
+    <p>
+      Treballem per la difusió i el conreu de la llengua i la cultura
+      valencianes.
+    </p>
+    <a href="#">Explora l'arxiu</a>
+  </main>
+</BaseLayout>
