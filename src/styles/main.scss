@@ -1,0 +1,17 @@
+@use "abstracts" as *;
+@use "base";
+
+// Variables CSS: usables en cualquier componente sin importar Sass
+:root {
+  --color-primary: #{$blau-mar};
+  --color-accent: #{$verd-mar};
+  --color-text: #{$tinta};
+  --color-muted: #{$tinta-suau};
+  --color-gold: #{$daurat};
+  --color-bg: #{$paper};
+  --color-alt: #{$boira};
+  --color-line: #{$linia};
+  --font-serif: #{$font-serif};
+  --font-sans: #{$font-sans};
+  --radius: #{$radius};
+}
