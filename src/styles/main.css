@@ -1,0 +1,84 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+ol,
+ul {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button {
+  font: inherit;
+}
+
+body {
+  font-family: "Source Serif 4 Variable", Georgia, serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--color-primary);
+}
+
+h1 {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+h2 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+h3 {
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+}
+
+a {
+  color: var(--color-accent);
+}
+
+a:hover {
+  color: #163f3d;
+}
+
+:root {
+  --color-primary: #13324d;
+  --color-accent: #1f5a57;
+  --color-text: #14283a;
+  --color-muted: #4a5d6c;
+  --color-gold: #c9a96e;
+  --color-bg: #f7f5f0;
+  --color-alt: #eef3f6;
+  --color-line: #dce3e8;
+  --font-serif: Source Serif 4 Variable, Georgia, serif;
+  --font-sans: Source Sans 3 Variable, system-ui, sans-serif;
+  --radius: 2px;
+}/*# sourceMappingURL=main.css.map */
