@@ -1,6 +1,15 @@
 ---
 import { mainNav } from "../data/navigation.js";
-const currentPath = Astro.url.pathname;
+import { languages } from "../i18n/ui.js";
+import {
+  useTranslations,
+  localizePath,
+  getPathWithoutLang,
+} from "../i18n/utils.js";
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const currentPath = getPathWithoutLang(Astro.url.pathname);
 ---
 
 <header class="header">
@@ -19,11 +28,11 @@ const currentPath = Astro.url.pathname;
           mainNav.map((item) => (
             <li>
               <a
-                href={item.href}
+                href={localizePath(lang, item.path)}
                 class="nav__link"
-                aria-current={currentPath === item.href ? "page" : undefined}
+                aria-current={currentPath === item.path ? "page" : undefined}
               >
-                {item.label}
+                {t(item.key)}
               </a>
             </li>
           ))
@@ -32,7 +41,11 @@ const currentPath = Astro.url.pathname;
     </nav>
 
     <div class="header__actions">
-      <a href="/arxiu#busca" class="icon-btn" aria-label="Busca en l'arxiu">
+      <a
+        href={localizePath(lang, "arxiu") + "#busca"}
+        class="icon-btn"
+        aria-label={t("header.search")}
+      >
         <svg
           width="20"
           height="20"
@@ -47,26 +60,34 @@ const currentPath = Astro.url.pathname;
         >
       </a>
       <div class="lang">
-        <a href="/" aria-current="true">VA</a>
-        <a href="/es/">ES</a>
+        {
+          Object.keys(languages).map((code) => (
+            <a
+              href={localizePath(code, currentPath)}
+              aria-current={code === lang ? "true" : undefined}
+            >
+              {code.toUpperCase()}
+            </a>
+          ))
+        }
       </div>
-      <a href="/fes-te-soci" class="btn btn--accent header__cta">Fes-te soci</a>
+      <a
+        href={localizePath(lang, "fes-te-soci")}
+        class="btn btn--accent header__cta">{t("header.cta")}</a
+      >
       <button
         class="icon-btn menu-toggle"
         aria-expanded="false"
         aria-controls="mobile-menu"
-        aria-label="Obrir el menú"
+        aria-label={t("header.openMenu")}
+        data-open-label={t("header.openMenu")}
+        data-close-label={t("header.closeMenu")}
       >
-        <svg
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.2"
-          stroke-linecap="round"
-          aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg
-        >
+        <span class="burger" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
       </button>
     </div>
   </div>
@@ -76,17 +97,27 @@ const currentPath = Astro.url.pathname;
       {
         mainNav.map((item) => (
           <li>
-            <a href={item.href} class="mobile-menu__link">
-              {item.label} <span aria-hidden="true">→</span>
+            <a href={localizePath(lang, item.path)} class="mobile-menu__link">
+              {t(item.key)} <span aria-hidden="true">→</span>
             </a>
           </li>
         ))
       }
     </ul>
-    <a href="/fes-te-soci" class="btn btn--accent">Fes-te soci</a>
+    <a href={localizePath(lang, "fes-te-soci")} class="btn btn--accent"
+      >{t("header.cta")}</a
+    >
     <div class="mobile-menu__lang">
-      <a href="/" aria-current="true">Valencià</a>
-      <a href="/es/">Castellano</a>
+      {
+        Object.entries(languages).map(([code, name]) => (
+          <a
+            href={localizePath(code, currentPath)}
+            aria-current={code === lang ? "true" : undefined}
+          >
+            {name}
+          </a>
+        ))
+      }
     </div>
   </div>
 </header>
@@ -99,9 +130,10 @@ const currentPath = Astro.url.pathname;
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute(
       "aria-label",
-      open ? "Tancar el menú" : "Obrir el menú"
+      open ? toggle.dataset.closeLabel : toggle.dataset.openLabel
     );
-    menu.hidden = !open;
+    menu.classList.toggle("is-open", open);
+    menu.toggleAttribute("inert", !open);
     document.body.style.overflow = open ? "hidden" : "";
   }
 
@@ -109,10 +141,16 @@ const currentPath = Astro.url.pathname;
     toggle.addEventListener("click", () => {
       setMenu(toggle.getAttribute("aria-expanded") !== "true");
     });
-    // Cerrar con la tecla Escape
+
+    // Cerrar con Escape
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") setMenu(false);
     });
+
+    // Cerrar al pulsar un enlace del menú
+    menu
+      .querySelectorAll("a")
+      .forEach((link) => link.addEventListener("click", () => setMenu(false)));
   }
 </script>
 
@@ -229,18 +267,107 @@ const currentPath = Astro.url.pathname;
   }
 
   // Menú móvil
+  // ===== Hamburguesa → cruz =====
+  .burger {
+    position: relative;
+    width: 22px;
+    height: 16px;
+
+    span {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: currentColor;
+      border-radius: 2px;
+      // AL CERRAR: primero giran de vuelta y luego se separan
+      transition:
+        transform 0.2s ease,
+        top 0.2s ease 0.2s,
+        opacity 0.1s ease 0.2s;
+    }
+    span:nth-child(1) {
+      top: 0;
+    }
+    span:nth-child(2) {
+      top: 7px;
+    }
+    span:nth-child(3) {
+      top: 14px;
+    }
+  }
+
+  .menu-toggle[aria-expanded="true"] .burger span {
+    // AL ABRIR: primero se juntan en el centro y luego giran
+    transition:
+      top 0.2s ease,
+      opacity 0.1s ease,
+      transform 0.2s ease 0.2s;
+  }
+  .menu-toggle[aria-expanded="true"] .burger span:nth-child(1) {
+    top: 7px;
+    transform: rotate(45deg);
+  }
+  .menu-toggle[aria-expanded="true"] .burger span:nth-child(2) {
+    opacity: 0;
+  }
+  .menu-toggle[aria-expanded="true"] .burger span:nth-child(3) {
+    top: 7px;
+    transform: rotate(-45deg);
+  }
+
+  // ===== Menú móvil: fundido y deslizamiento =====
   .mobile-menu {
     position: fixed;
-    inset: 73px 0 0 0; // justo debajo de la cabecera
-    background: $blau-mar;
-    color: $paper;
-    padding: 12px 20px 32px;
+    inset: 73px 0 0 0;
+    display: flex;
     flex-direction: column;
     gap: 20px;
+    padding: 12px 20px 32px;
     overflow-y: auto;
+    background: $blau-mar;
+    color: $paper;
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-12px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease,
+      visibility 0s linear 0.3s; // se oculta cuando ya ha terminado el fundido
+
+    &.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition:
+        opacity 0.3s ease,
+        transform 0.3s ease,
+        visibility 0s;
+    }
+
+    // Enlaces que entran uno detrás de otro
+    li {
+      opacity: 0;
+      transform: translateY(12px);
+      transition:
+        opacity 0.4s ease,
+        transform 0.4s ease;
+    }
+    &.is-open li {
+      opacity: 1;
+      transform: none;
+      transition-delay: calc(0.1s + var(--i) * 0.05s);
+    }
   }
-  .mobile-menu:not([hidden]) {
-    display: flex;
+
+  // Respeta a quien tiene desactivadas las animaciones en su sistema
+  @media (prefers-reduced-motion: reduce) {
+    .burger span,
+    .mobile-menu,
+    .mobile-menu li {
+      transition: none !important;
+    }
   }
   .mobile-menu__link {
     display: flex;
