@@ -1,5 +1,9 @@
 ---
 import { mainNav, legalNav } from "../data/navigation.js";
+import { useTranslations, localizePath } from "../i18n/utils.js";
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
 const year = new Date().getFullYear();
 ---
 
@@ -7,12 +11,12 @@ const year = new Date().getFullYear();
   <div class="footer__inner">
     <div class="footer__brand">
       <p class="footer__name">Associació Cultural Roc Chabàs · la Marina</p>
-      <p>Dénia (la Marina Alta)<br />[correu@associacio.org]</p>
+      <p>{t("footer.place")}<br />[correu@associacio.org]</p>
     </div>
     <nav class="footer__nav" aria-label="Peu">
       {
         [...mainNav, ...legalNav].map((item) => (
-          <a href={item.href}>{item.label}</a>
+          <a href={localizePath(lang, item.path)}>{t(item.key)}</a>
         ))
       }
     </nav>
