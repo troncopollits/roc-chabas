@@ -1,0 +1,275 @@
+---
+import { mainNav } from "../data/navigation.js";
+const currentPath = Astro.url.pathname;
+---
+
+<header class="header">
+  <div class="header__inner">
+    <a href="/" class="logo">
+      <span class="logo__seal">RC</span>
+      <span class="logo__text">
+        <span class="logo__small">Associació Cultural</span>
+        <span class="logo__name">Roc Chabàs · la Marina</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="Menú principal">
+      <ul class="nav__list">
+        {
+          mainNav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="nav__link"
+                aria-current={currentPath === item.href ? "page" : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      <a href="/arxiu#busca" class="icon-btn" aria-label="Busca en l'arxiu">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          aria-hidden="true"
+          ><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"
+          ></path></svg
+        >
+      </a>
+      <div class="lang">
+        <a href="/" aria-current="true">VA</a>
+        <a href="/es/">ES</a>
+      </div>
+      <a href="/fes-te-soci" class="btn btn--accent header__cta">Fes-te soci</a>
+      <button
+        class="icon-btn menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Obrir el menú"
+      >
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg
+        >
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <ul>
+      {
+        mainNav.map((item) => (
+          <li>
+            <a href={item.href} class="mobile-menu__link">
+              {item.label} <span aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a href="/fes-te-soci" class="btn btn--accent">Fes-te soci</a>
+    <div class="mobile-menu__lang">
+      <a href="/" aria-current="true">Valencià</a>
+      <a href="/es/">Castellano</a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector(".menu-toggle");
+  const menu = document.getElementById("mobile-menu");
+
+  function setMenu(open) {
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute(
+      "aria-label",
+      open ? "Tancar el menú" : "Obrir el menú"
+    );
+    menu.hidden = !open;
+    document.body.style.overflow = open ? "hidden" : "";
+  }
+
+  if (toggle && menu) {
+    toggle.addEventListener("click", () => {
+      setMenu(toggle.getAttribute("aria-expanded") !== "true");
+    });
+    // Cerrar con la tecla Escape
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setMenu(false);
+    });
+  }
+</script>
+
+<style lang="scss">
+  @use "../styles/abstracts" as *;
+
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: $paper;
+    border-bottom: 1px solid $linia;
+  }
+
+  .header__inner {
+    @include container;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 14px;
+  }
+
+  // Logo
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: $tinta;
+  }
+  .logo__seal {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid $verd-mar;
+    color: $verd-mar;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+  }
+  .logo__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+  .logo__small {
+    font-family: $font-sans;
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $tinta-suau;
+  }
+  .logo__name {
+    font-weight: 600;
+    font-size: 1.125rem;
+  }
+
+  // Menú de escritorio: oculto en móvil
+  .nav {
+    display: none;
+  }
+  .nav__list {
+    display: flex;
+    gap: 24px;
+  }
+  .nav__link {
+    font-family: $font-sans;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: $tinta;
+    text-decoration: none;
+    &:hover,
+    &[aria-current="page"] {
+      color: $verd-mar;
+    }
+  }
+
+  .header__actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .lang,
+  .header__cta {
+    display: none;
+  }
+  .lang a {
+    font-family: $font-sans;
+    font-weight: 700;
+    font-size: 0.8125rem;
+    padding: 6px 8px;
+    color: $tinta-suau;
+    text-decoration: none;
+    &[aria-current="true"] {
+      color: $tinta;
+      text-decoration: underline;
+    }
+  }
+
+  // Desde 1200 px: menú completo y sin hamburguesa
+  @include from("lg") {
+    .nav,
+    .lang {
+      display: flex;
+    }
+    .header__cta {
+      display: inline-block;
+    }
+    .menu-toggle {
+      display: none;
+    }
+  }
+
+  // Menú móvil
+  .mobile-menu {
+    position: fixed;
+    inset: 73px 0 0 0; // justo debajo de la cabecera
+    background: $blau-mar;
+    color: $paper;
+    padding: 12px 20px 32px;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+  }
+  .mobile-menu:not([hidden]) {
+    display: flex;
+  }
+  .mobile-menu__link {
+    display: flex;
+    justify-content: space-between;
+    padding: 18px 0;
+    border-bottom: 1px solid rgba($paper, 0.15);
+    color: $paper;
+    text-decoration: none;
+    font-size: 1.625rem;
+    font-weight: 600;
+    span {
+      color: $daurat;
+    }
+  }
+  .mobile-menu__lang {
+    display: flex;
+    gap: 8px;
+    font-family: $font-sans;
+    font-weight: 700;
+    a {
+      padding: 10px 12px;
+      border-radius: $radius;
+      text-decoration: none;
+      color: $paper;
+      border: 1px solid rgba($paper, 0.35);
+      &[aria-current="true"] {
+        background: $paper;
+        color: $blau-mar;
+      }
+    }
+  }
+</style>
