@@ -1,0 +1,65 @@
+---
+import { useTranslations, localizePath } from "../i18n/utils.js";
+
+interface Props {
+  lang: "va" | "es";
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="soci">
+  <div class="soci__inner">
+    <div class="soci__text">
+      <h2>{t("soci.title")}</h2>
+      <p>{t("soci.text")}</p>
+    </div>
+    <a href={localizePath(lang, "fes-te-soci")} class="btn soci__btn"
+      >{t("soci.cta")}</a
+    >
+  </div>
+</section>
+
+<style lang="scss">
+  @use "../styles/abstracts" as *;
+
+  .soci {
+    background: $verd-mar;
+    color: #fff;
+  }
+  .soci__inner {
+    @include container;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-block: 48px;
+    @include from("md") {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      padding-block: 72px;
+    }
+  }
+  .soci__text {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 640px;
+  }
+  h2 {
+    color: #fff;
+  }
+  p {
+    font-size: 1.125rem;
+    color: #e6f2f1;
+  }
+  .soci__btn {
+    background: $paper;
+    color: $tinta;
+    white-space: nowrap;
+    &:hover {
+      background: $daurat;
+      color: $blau-mar;
+    }
+  }
+</style>
