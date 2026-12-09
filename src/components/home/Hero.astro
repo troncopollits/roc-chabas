@@ -1,0 +1,166 @@
+---
+import { home } from "../../i18n/home.js";
+import { localizePath } from "../../i18n/utils.js";
+
+interface Props {
+  lang: "va" | "es";
+}
+
+const { lang } = Astro.props;
+const c = home[lang].hero;
+---
+
+<section class="hero">
+  <div class="hero__top">
+    <span class="hero__eyebrow">{c.eyebrow}</span>
+    <div class="seal" aria-hidden="true">
+      <div class="seal__inner">
+        <span>Roc Chabàs</span>
+        <strong>2018</strong>
+        <span>Dénia</span>
+      </div>
+    </div>
+  </div>
+
+  <h1 class="hero__title">{c.title}</h1>
+
+  <div class="hero__rule" aria-hidden="true">
+    <span></span><span></span><span></span>
+  </div>
+
+  <div class="hero__bottom">
+    <p class="hero__text">{c.text}</p>
+    <div class="hero__actions">
+      <a href={localizePath(lang, "arxiu")} class="btn btn--dark"
+        >{c.ctaArxiu}</a
+      >
+      <a href={localizePath(lang, "revista")} class="btn btn--outline"
+        >{c.ctaRevista}</a
+      >
+    </div>
+  </div>
+</section>
+
+<style lang="scss">
+  @use "../../styles/abstracts" as *;
+
+  .hero {
+    @include container;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-block: 44px 40px;
+
+    @include from("md") {
+      gap: 40px;
+      padding-block: 88px 80px;
+    }
+  }
+
+  .hero__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+  }
+  .hero__eyebrow {
+    @include eyebrow;
+  }
+
+  // Sello circular: solo desde tablet
+  .seal {
+    display: none;
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    border: 1.5px solid $blau-mar;
+    align-items: center;
+    justify-content: center;
+
+    @include from("md") {
+      display: flex;
+    }
+  }
+  .seal__inner {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    border: 1px dashed $verd-mar;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: $blau-mar;
+
+    span {
+      font-family: $font-sans;
+      font-size: 0.625rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+    strong {
+      font-size: 2rem;
+      font-weight: 600;
+      line-height: 1;
+    }
+  }
+
+  .hero__title {
+    max-width: 1100px;
+  }
+
+  // Separador dorado: tramo, punto y línea
+  .hero__rule {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    span:nth-child(1) {
+      width: 80px;
+      height: 3px;
+      background: $daurat;
+    }
+    span:nth-child(2) {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: $daurat;
+    }
+    span:nth-child(3) {
+      flex: 1;
+      height: 1px;
+      background: $linia;
+    }
+  }
+
+  .hero__bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+
+    @include from("md") {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+  }
+  .hero__text {
+    max-width: 640px;
+    font-size: 1.125rem;
+    color: $tinta-suau;
+    @include from("md") {
+      font-size: 1.3125rem;
+    }
+  }
+  .hero__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    @include from("sm") {
+      flex-direction: row;
+    }
+  }
+</style>
