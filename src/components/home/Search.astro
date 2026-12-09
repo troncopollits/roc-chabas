@@ -1,0 +1,138 @@
+---
+import { home } from "../../i18n/home.js";
+import { localizePath } from "../../i18n/utils.js";
+
+interface Props {
+  lang: "va" | "es";
+}
+const { lang } = Astro.props;
+const c = home[lang].search;
+const arxiuUrl = localizePath(lang, "arxiu");
+---
+
+<section class="search" id="busca">
+  <form class="search__inner" action={arxiuUrl} method="get" role="search">
+    <label for="busca-input" class="search__label">{c.label}</label>
+    <div class="search__row">
+      <div class="search__field">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+          ><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"
+          ></path></svg
+        >
+        <input
+          id="busca-input"
+          name="q"
+          type="search"
+          placeholder={c.placeholder}
+        />
+      </div>
+      <button type="submit" class="btn search__btn">{c.button}</button>
+    </div>
+    <ul class="search__tags">
+      {
+        c.tags.map((tag) => (
+          <li>
+            <a href={`${arxiuUrl}?q=${encodeURIComponent(tag)}`}>{tag}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </form>
+</section>
+
+<style lang="scss">
+  @use "../../styles/abstracts" as *;
+
+  .search {
+    background: $blau-mar;
+    color: $paper;
+  }
+  .search__inner {
+    @include container;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-block: 32px;
+    @include from("md") {
+      padding-block: 40px;
+    }
+  }
+  .search__label {
+    font-size: 1.625rem;
+    font-weight: 600;
+  }
+
+  .search__row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    @include from("sm") {
+      flex-direction: row;
+    }
+  }
+  .search__field {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: $paper;
+    border-radius: $radius;
+    padding-inline: 16px;
+    color: $tinta-suau;
+
+    input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      font-family: $font-sans;
+      font-size: 1rem;
+      padding-block: 16px;
+      color: $tinta;
+      &:focus {
+        outline: none;
+      }
+    }
+    // El foco se marca en todo el campo, no solo en el input
+    &:focus-within {
+      outline: 2px solid $daurat;
+      outline-offset: 2px;
+    }
+  }
+  .search__btn {
+    background: $paper;
+    color: $tinta;
+    &:hover {
+      background: $daurat;
+      color: $blau-mar;
+    }
+  }
+
+  .search__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    a {
+      display: inline-block;
+      font-family: $font-sans;
+      font-size: 0.875rem;
+      color: $paper;
+      text-decoration: none;
+      border: 1px solid rgba($paper, 0.5);
+      border-radius: $radius;
+      padding: 6px 12px;
+      &:hover {
+        background: rgba($paper, 0.12);
+      }
+    }
+  }
+</style>

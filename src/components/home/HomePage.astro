@@ -1,17 +1,26 @@
 ---
-// Portada completa en la cual montamos todos los componentes para no tener que duplicar páginas con todo el contenido en función del idioma.
 import Hero from "./Hero.astro";
 import Referent from "./Referent.astro";
+import Search from "./Search.astro";
+import Revista from "./Revista.astro";
+import Memoria from "./Memoria.astro";
+import Documents from "./Documents.astro";
+import Activitats from "./Activitats.astro";
+import Soci from "../SociBanner.astro";
 
-// Los objetos de este tipo tienen que ser así
 interface Props {
   lang: "va" | "es";
 }
-
 const { lang } = Astro.props;
 ---
 
 <main>
   <Hero lang={lang} />
   <Referent lang={lang} />
+  <Search lang={lang} />
+  <Revista lang={lang} />
+  <Memoria lang={lang} />
+  <Documents lang={lang} />
+  <Activitats lang={lang} />
+  <Soci lang={lang} />
 </main>
