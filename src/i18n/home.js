@@ -118,11 +118,6 @@ export const home = {
       recent: "Activitats recents",
       all: "Totes les activitats",
     },
-    soci: {
-      title: "Fes-te soci de la Roc Chabàs",
-      text: "Ajuda'ns a mantindre viva la cultura valenciana a la Marina. Rebràs la revista i estaràs al corrent de totes les nostres activitats.",
-      cta: "Vull fer-me soci",
-    },
   },
   es: {
     hero: {
@@ -242,11 +237,6 @@ export const home = {
       next: "Próxima actividad",
       recent: "Actividades recientes",
       all: "Todas las actividades",
-    },
-    soci: {
-      title: "Hazte socio de la Roc Chabàs",
-      text: "Ayúdanos a mantener viva la cultura valenciana en la Marina. Recibirás la revista y estarás al día de todas nuestras actividades.",
-      cta: "Quiero hacerme socio",
     },
   },
 };
