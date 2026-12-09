@@ -1,3 +1,4 @@
+// Textos para la interfaz (menús, botones, etc)
 export const languages = {
   va: "Valencià",
   es: "Castellano",

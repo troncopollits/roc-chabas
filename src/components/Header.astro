@@ -123,14 +123,16 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
 </header>
 
 <script>
-  const toggle = document.querySelector(".menu-toggle");
+  const toggle = document.querySelector<HTMLButtonElement>(".menu-toggle");
   const menu = document.getElementById("mobile-menu");
 
-  function setMenu(open) {
+  function setMenu(open: boolean) {
+    if (!toggle || !menu) return;
+
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute(
       "aria-label",
-      open ? toggle.dataset.closeLabel : toggle.dataset.openLabel
+      (open ? toggle.dataset.closeLabel : toggle.dataset.openLabel) ?? ""
     );
     menu.classList.toggle("is-open", open);
     menu.toggleAttribute("inert", !open);
@@ -142,12 +144,10 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
       setMenu(toggle.getAttribute("aria-expanded") !== "true");
     });
 
-    // Cerrar con Escape
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") setMenu(false);
     });
 
-    // Cerrar al pulsar un enlace del menú
     menu
       .querySelectorAll("a")
       .forEach((link) => link.addEventListener("click", () => setMenu(false)));

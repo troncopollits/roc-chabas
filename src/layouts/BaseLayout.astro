@@ -8,7 +8,8 @@ import Footer from "../components/Footer.astro";
 import { htmlLang, defaultLang } from "../i18n/ui.js";
 import { localizePath, getPathWithoutLang } from "../i18n/utils.js";
 
-const lang = Astro.currentLocale ?? defaultLang;
+type Lang = keyof typeof htmlLang; // 'va' | 'es'
+const lang = (Astro.currentLocale ?? defaultLang) as Lang;
 const { title = "Associació Cultural Roc Chabàs" } = Astro.props;
 const path = getPathWithoutLang(Astro.url.pathname);
 ---
