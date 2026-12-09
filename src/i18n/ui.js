@@ -29,6 +29,10 @@ export const ui = {
     "header.openMenu": "Obrir el menú",
     "header.closeMenu": "Tancar el menú",
     "footer.place": "Dénia (la Marina Alta)",
+    "soci.title": "Fes-te soci de la Roc Chabàs",
+    "soci.text":
+      "Ajuda'ns a mantindre viva la cultura valenciana a la Marina. Rebràs la revista i estaràs al corrent de totes les nostres activitats.",
+    "soci.cta": "Vull fer-me soci",
   },
   es: {
     "nav.associacio": "La Asociación",
@@ -46,5 +50,9 @@ export const ui = {
     "header.openMenu": "Abrir el menú",
     "header.closeMenu": "Cerrar el menú",
     "footer.place": "Dénia (la Marina Alta)",
+    "soci.title": "Hazte socio de la Roc Chabàs",
+    "soci.text":
+      "Ayúdanos a mantener viva la cultura valenciana en la Marina. Recibirás la revista y estarás al día de todas nuestras actividades.",
+    "soci.cta": "Quiero hacerme socio",
   },
 };
