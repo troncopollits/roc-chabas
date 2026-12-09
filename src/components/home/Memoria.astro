@@ -1,0 +1,147 @@
+---
+import { home } from "../../i18n/home.js";
+import { localizePath } from "../../i18n/utils.js";
+
+interface Props {
+  lang: "va" | "es";
+}
+const { lang } = Astro.props;
+const c = home[lang].memoria;
+---
+
+<section class="memoria">
+  <div class="memoria__inner">
+    <div class="memoria__text">
+      <span class="memoria__eyebrow">{c.eyebrow}</span>
+      <h2>{c.title}</h2>
+      <p class="memoria__desc">{c.text}</p>
+      <ul class="facts">
+        {
+          c.facts.map(([strong, rest], i) => (
+            <li>
+              {i === 2 ? (
+                <>
+                  {rest} <strong>{strong}</strong>
+                </>
+              ) : (
+                <>
+                  <strong>{strong}</strong> {rest}
+                </>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+      <div class="memoria__actions">
+        <a href={localizePath(lang, "arxiu")} class="btn btn--accent"
+          >{c.ctaArxiu}</a
+        >
+        <a href={localizePath(lang, "associacio")} class="btn btn--light"
+          >{c.ctaAssociacio}</a
+        >
+      </div>
+    </div>
+
+    <figure class="memoria__figure">
+      <div class="memoria__img" role="img" aria-label={c.imageAlt}>
+        [{c.imageAlt} · Arxiu Municipal]
+      </div>
+      <figcaption>{c.caption}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style lang="scss">
+  @use "../../styles/abstracts" as *;
+
+  .memoria {
+    background: $blau-mar;
+    color: $paper;
+  }
+  .memoria__inner {
+    @include container;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding-block: 52px;
+    @include from("md") {
+      flex-direction: row;
+      align-items: center;
+      gap: 64px;
+      padding-block: 96px;
+    }
+  }
+  .memoria__text {
+    flex: 1.4;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .memoria__eyebrow {
+    @include eyebrow;
+    color: $daurat;
+  }
+  h2 {
+    color: $paper;
+  }
+  .memoria__desc {
+    font-size: 1.1875rem;
+    color: #c9d6e0;
+    max-width: 560px;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    font-family: $font-sans;
+    color: #c9d6e0;
+    strong {
+      color: $paper;
+    }
+  }
+  .memoria__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    @include from("sm") {
+      flex-direction: row;
+    }
+  }
+  .btn--light {
+    border: 1.5px solid $paper;
+    color: $paper;
+    &:hover {
+      background: $paper;
+      color: $blau-mar;
+    }
+  }
+
+  .memoria__figure {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+  }
+  .memoria__img {
+    aspect-ratio: 4 / 3;
+    background: #1d4766;
+    border: 1px solid rgba($paper, 0.25);
+    outline: 1px solid rgba($daurat, 0.6);
+    outline-offset: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    color: #c9d6e0;
+    font-size: 0.875rem;
+  }
+  figcaption {
+    font-style: italic;
+    font-size: 1.0625rem;
+    color: #c9d6e0;
+    padding-top: 10px;
+  }
+</style>
