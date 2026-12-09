@@ -93,6 +93,36 @@ export const home = {
       topicsHint: "Articles de tots els números, agrupats per tema",
       previous: "Números anteriors",
     },
+    memoria: {
+      eyebrow: "Associació Cultural · Dénia, la Marina",
+      title: "La memòria valenciana, a l'abast de tots",
+      text: "Des de 2018 treballem a la Marina per la llengua i la cultura valencianes: una revista pròpia, un arxiu obert a tots i activitats al llarg de l'any.",
+      facts: [
+        ["+100", "documents"],
+        ["Revista", "pròpia"],
+        ["2018", "des de"],
+      ],
+      imageAlt:
+        "Fotografia antiga de Dénia: el castell i el Montgó des del port",
+      caption: "Dénia i el Montgó, el nostre paisatge.",
+      ctaArxiu: "Explora l'arxiu",
+      ctaAssociacio: "Coneix l'associació",
+    },
+    docs: {
+      eyebrow: "Arxiu",
+      title: "Últims documents",
+      all: "Vore tot l'arxiu",
+    },
+    activitats: {
+      next: "Pròxima activitat",
+      recent: "Activitats recents",
+      all: "Totes les activitats",
+    },
+    soci: {
+      title: "Fes-te soci de la Roc Chabàs",
+      text: "Ajuda'ns a mantindre viva la cultura valenciana a la Marina. Rebràs la revista i estaràs al corrent de totes les nostres activitats.",
+      cta: "Vull fer-me soci",
+    },
   },
   es: {
     hero: {
@@ -187,6 +217,36 @@ export const home = {
       topicsTitle: "Explora la revista por temas",
       topicsHint: "Artículos de todos los números, agrupados por tema",
       previous: "Números anteriores",
+    },
+    memoria: {
+      eyebrow: "Asociación Cultural · Dénia, la Marina",
+      title: "La memoria valenciana, al alcance de todos",
+      text: "Desde 2018 trabajamos en la Marina por la lengua y la cultura valencianas: una revista propia, un archivo abierto a todos y actividades a lo largo del año.",
+      facts: [
+        ["+100", "documentos"],
+        ["Revista", "propia"],
+        ["2018", "desde"],
+      ],
+      imageAlt:
+        "Fotografía antigua de Dénia: el castillo y el Montgó desde el puerto",
+      caption: "Dénia y el Montgó, nuestro paisaje.",
+      ctaArxiu: "Explora el archivo",
+      ctaAssociacio: "Conoce la asociación",
+    },
+    docs: {
+      eyebrow: "Archivo",
+      title: "Últimos documentos",
+      all: "Ver todo el archivo",
+    },
+    activitats: {
+      next: "Próxima actividad",
+      recent: "Actividades recientes",
+      all: "Todas las actividades",
+    },
+    soci: {
+      title: "Hazte socio de la Roc Chabàs",
+      text: "Ayúdanos a mantener viva la cultura valenciana en la Marina. Recibirás la revista y estarás al día de todas nuestras actividades.",
+      cta: "Quiero hacerme socio",
     },
   },
 };
