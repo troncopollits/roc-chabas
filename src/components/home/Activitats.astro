@@ -1,0 +1,152 @@
+---
+import { home } from "../../i18n/home.js";
+import { localizePath } from "../../i18n/utils.js";
+import { activitatsDemo as a } from "../../data/home-demo.js";
+
+interface Props {
+  lang: "va" | "es";
+}
+const { lang } = Astro.props;
+const c = home[lang].activitats;
+const url = localizePath(lang, "activitats");
+---
+
+<section class="activitats">
+  <a href={url} class="next">
+    <span class="next__date">
+      <strong>{a.next.day}</strong>
+      <span>{a.next.month[lang]}</span>
+    </span>
+    <span class="next__info">
+      <span class="next__label">{c.next}</span>
+      <span class="next__title">{a.next.title[lang]}</span>
+      <span class="next__place">{a.next.place}</span>
+    </span>
+  </a>
+
+  <div class="recent">
+    <span class="recent__label">{c.recent}</span>
+    <ul>
+      {
+        a.recent.map((item) => (
+          <li>
+            <a href={url}>
+              <span class="recent__month">{item.month[lang]}</span>
+              <span class="recent__title">{item.title[lang]}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a href={url} class="recent__all">{c.all} →</a>
+  </div>
+</section>
+
+<style lang="scss">
+  @use "../../styles/abstracts" as *;
+
+  .activitats {
+    @include container;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-bottom: 52px;
+    @include from("md") {
+      flex-direction: row;
+      padding-bottom: 88px;
+    }
+  }
+
+  .next {
+    flex: 1.6;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    background: $tinta;
+    color: $paper;
+    border-radius: $radius;
+    padding: 24px;
+    text-decoration: none;
+    @include from("md") {
+      padding: 40px;
+      gap: 32px;
+    }
+  }
+  .next__date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 1px solid rgba($paper, 0.4);
+    border-radius: $radius;
+    padding: 12px 18px;
+    strong {
+      font-size: 2.75rem;
+      font-weight: 600;
+      line-height: 1;
+    }
+    span {
+      font-family: $font-sans;
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+  }
+  .next__info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .next__label {
+    @include eyebrow;
+    color: $daurat;
+  }
+  .next__title {
+    font-size: 1.625rem;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+  .next__place {
+    font-family: $font-sans;
+    font-size: 0.875rem;
+    color: $linia;
+  }
+
+  .recent {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .recent__label {
+    @include eyebrow;
+    margin-bottom: 8px;
+  }
+  .recent li a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-block: 14px;
+    border-bottom: 1px solid $linia;
+    text-decoration: none;
+    color: $tinta;
+    &:hover .recent__title {
+      color: $verd-mar;
+    }
+  }
+  .recent__month {
+    font-family: $font-sans;
+    font-size: 0.875rem;
+    color: $tinta-suau;
+  }
+  .recent__title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    transition: color 0.2s;
+  }
+  .recent__all {
+    font-family: $font-sans;
+    font-weight: 700;
+    text-decoration: none;
+    padding-top: 14px;
+  }
+</style>
