@@ -1,0 +1,171 @@
+---
+import { home } from "../../i18n/home.js";
+import { localizePath } from "../../i18n/utils.js";
+import { docsDemo, typeLabels } from "../../data/home-demo.js";
+
+interface Props {
+  lang: "va" | "es";
+}
+const { lang } = Astro.props;
+const c = home[lang].docs;
+const arxiuUrl = localizePath(lang, "arxiu");
+---
+
+<section class="docs">
+  <header class="docs__head">
+    <div>
+      <span class="docs__eyebrow">{c.eyebrow}</span>
+      <h2>{c.title}</h2>
+    </div>
+    <a href={arxiuUrl} class="docs__all">{c.all} →</a>
+  </header>
+
+  <ul class="docs__grid">
+    {
+      docsDemo.map((doc) => (
+        <li>
+          <a href={arxiuUrl} class="card">
+            <img
+              src={doc.image}
+              alt=""
+              width="320"
+              height="200"
+              loading="lazy"
+              class="card__img"
+            />
+            <div class="card__body">
+              <span class={`card__type card__type--${doc.type}`}>
+                {typeLabels[doc.type][lang]}
+              </span>
+              <h3 class="card__title">{doc.title}</h3>
+              <span class="card__meta">{doc.tag[lang]} · PDF</span>
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style lang="scss">
+  @use "../../styles/abstracts" as *;
+
+  .docs {
+    @include container;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding-block: 52px;
+    @include from("md") {
+      gap: 36px;
+      padding-block: 88px;
+    }
+  }
+  .docs__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+  }
+  .docs__eyebrow {
+    @include eyebrow;
+  }
+  .docs__head h2 {
+    margin-top: 8px;
+  }
+  .docs__all {
+    font-family: $font-sans;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .docs__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    @include from("sm") {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    @include from("lg") {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    // En móvil solo mostramos tres
+    li:nth-child(n + 4) {
+      display: none;
+      @include from("sm") {
+        display: block;
+      }
+    }
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #fff;
+    border: 1px solid $linia;
+    border-radius: $radius;
+    overflow: hidden;
+    text-decoration: none;
+    color: $tinta;
+    transition:
+      border-color 0.2s,
+      transform 0.2s;
+
+    &:hover {
+      border-color: $linia-forta;
+      transform: translateY(-3px);
+    }
+    &:hover .card__title {
+      color: $verd-mar;
+    }
+  }
+  .card__img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-bottom: 1px solid $linia;
+  }
+  .card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+  }
+  .card__type {
+    align-self: flex-start;
+    font-family: $font-sans;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid currentColor;
+    border-radius: $radius;
+    padding: 3px 9px;
+
+    &--article {
+      color: $blau-mar;
+    }
+    &--revista {
+      color: $verd-mar;
+    }
+    &--arxiu {
+      color: $tinta;
+    }
+  }
+  .card__title {
+    font-size: 1.375rem;
+    line-height: 1.2;
+    color: $tinta;
+    transition: color 0.2s;
+  }
+  .card__meta {
+    font-family: $font-sans;
+    font-size: 0.875rem;
+    color: $tinta-suau;
+  }
+</style>
