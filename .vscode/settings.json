@@ -1,0 +1,23 @@
+{
+  "workbench.colorCustomizations": {
+    // Barra superior de la ventana
+    "titleBar.activeBackground": "#13324D",
+    "titleBar.activeForeground": "#F7F5F0",
+    "titleBar.inactiveBackground": "#13324DCC",
+    "titleBar.inactiveForeground": "#F7F5F099",
+
+    // Barra vertical de iconos de la izquierda
+    "activityBar.background": "#13324D",
+    "activityBar.foreground": "#F7F5F0",
+    "activityBar.inactiveForeground": "#F7F5F099",
+
+    // Barra inferior, donde aparece rama Git y los errores
+    "activityBarBadge.background": "#1F5A57",
+    "activityBarBadge.foreground": "#FFFFFF",
+
+    // ActivityBarBadge
+    "statusBar.background": "#13324D",
+    "statusBar.foreground": "#F7F5F0",
+    "statusBarItem.hoverBackground": "#1F5A57"
+  }
+}
