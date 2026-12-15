@@ -8,7 +8,7 @@ export const defaultLang = "va";
 
 // Atributo lang del <html>. Pendiente de confirmar con Pedro.
 export const htmlLang = {
-  va: "valencia",
+  va: "ca-valencia",
   es: "es",
 };
 
