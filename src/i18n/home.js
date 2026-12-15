@@ -2,11 +2,15 @@
 export const home = {
   va: {
     hero: {
-      eyebrow: "Associació Cultural · Dénia, la Marina",
+      eyebrow: "Arxiu de l'Associació · Dénia, des de 2018",
       title: "Llengua, cultura i memòria valencianes",
-      text: "Treballem per la difusió i el conreu de la llengua i la cultura valencianes, en l'esperit de Roc Chabàs i la Renaixença. Consulta la nostra revista i l'arxiu de documents.",
-      ctaArxiu: "Explora l'arxiu",
-      ctaRevista: "Llig la revista",
+      text: "Revistes, estudis i documents sobre la nostra història, des de 1874 fins hui, a l'abast de tots.",
+      searchLabel: "Busca en l'arxiu",
+      placeholder: "Busca per tema, persona, lloc o paraula clau…",
+      button: "Buscar",
+      suggestionsLabel: "Suggeriments",
+      suggestions: ["Roc Chabàs", "Mongó", "Jaume I", "Ortografia", "Dénia"],
+      ctaArxiu: "Explora tot l'arxiu →",
     },
     referent: {
       eyebrow: "El nostre referent",
@@ -59,18 +63,7 @@ export const home = {
       imageAlt: "Retrat de Roc Chabàs",
       imageCredit: "[Font de la imatge: Arxiu Municipal de Dénia]",
     },
-    search: {
-      label: "Busca en l'arxiu",
-      placeholder: "Revistes, articles, documents, paraules dins dels PDF…",
-      button: "Buscar",
-      tags: [
-        "Revistes",
-        "Articles",
-        "Arxius històrics",
-        "Història de Dénia",
-        "Renaixença",
-      ],
-    },
+
     revista: {
       eyebrow: "La Revista",
       subtitle: "La revista de l'Associació Cultural Roc Chabàs",
@@ -121,11 +114,15 @@ export const home = {
   },
   es: {
     hero: {
-      eyebrow: "Asociación Cultural · Dénia, la Marina",
+      eyebrow: "Archivo de la Asociación · Dénia, desde 2018",
       title: "Lengua, cultura y memoria valencianas",
-      text: "Trabajamos por la difusión y el cultivo de la lengua y la cultura valencianas, en el espíritu de Roc Chabàs y la Renaixença. Consulta nuestra revista y el archivo de documentos.",
-      ctaArxiu: "Explora el archivo",
-      ctaRevista: "Lee la revista",
+      text: "Revistas, estudios y documentos sobre nuestra historia, desde 1874 hasta hoy, al alcance de todos.",
+      searchLabel: "Busca en el archivo",
+      placeholder: "Busca por tema, persona, lugar o palabra clave…",
+      button: "Buscar",
+      suggestionsLabel: "Sugerencias",
+      suggestions: ["Roc Chabàs", "Montgó", "Jaime I", "Ortografía", "Dénia"],
+      ctaArxiu: "Explora todo el archivo →",
     },
     referent: {
       eyebrow: "Nuestro referente",
@@ -177,19 +174,6 @@ export const home = {
       ],
       imageAlt: "Retrato de Roc Chabàs",
       imageCredit: "[Fuente de la imagen: Archivo Municipal de Dénia]",
-    },
-    search: {
-      label: "Busca en el archivo",
-      placeholder:
-        "Revistas, artículos, documentos, palabras dentro de los PDF…",
-      button: "Buscar",
-      tags: [
-        "Revistas",
-        "Artículos",
-        "Archivos históricos",
-        "Historia de Dénia",
-        "Renaixença",
-      ],
     },
     revista: {
       eyebrow: "La Revista",
