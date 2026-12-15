@@ -21,11 +21,7 @@ const path = getPathWithoutLang(Astro.url.pathname);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <title>{title}</title>
-    <link
-      rel="alternate"
-      hreflang="ca-valencia"
-      href={localizePath("va", path)}
-    />
+    <link rel="alternate" hreflang="ca" href={localizePath("va", path)} />
     <link rel="alternate" hreflang="es" href={localizePath("es", path)} />
   </head>
   <body>
