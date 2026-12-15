@@ -1,16 +1,20 @@
 ---
-import { sanity } from '../../lib/sanity'
-import { revistesPortada } from '../../lib/queries'
+import { sanity } from "../../lib/sanity";
+import { revistesPortada } from "../../lib/queries";
+interface Props {
+  lang: "va" | "es";
+}
+const { lang } = Astro.props;
 
-const revistes = await sanity.fetch(revistesPortada)
+const revistes = await sanity.fetch(revistesPortada);
 
 // Separem: les que tenen números i les que encara no
-const ambNumeros = revistes.filter((r) => r.numeros.length > 0)
-const senseNumeros = revistes.filter((r) => r.numeros.length === 0)
+const ambNumeros = revistes.filter((r) => r.numeros.length > 0);
+const senseNumeros = revistes.filter((r) => r.numeros.length === 0);
 ---
 
 <section class="revistes">
-  <div class="wrap">
+  <div class="revistes__inner">
     <header class="revistes__cap">
       <div>
         <span class="revistes__eyebrow">Les nostres revistes</span>
@@ -20,151 +24,227 @@ const senseNumeros = revistes.filter((r) => r.numeros.length === 0)
     </header>
 
     <div class="revistes__grid">
-      {ambNumeros.map((r) => {
-        const [ultim, ...anteriors] = r.numeros
-        const etiqueta = `${String(r.ordre).padStart(2, '0')} · ${r.periode ?? ''}`
+      {
+        ambNumeros.map((r) => {
+          const [ultim, ...anteriors] = r.numeros;
+          const etiqueta = `${String(r.ordre).padStart(2, "0")} · ${
+            r.periode ?? ""
+          }`;
 
-        return (
-          <article class="revista">
-            <a href={ultim.pdf} class="revista__portada">
-              <img
-                src={`${ultim.portada}?w=400&auto=format`}
-                alt={`Portada de ${r.nom}, ${ultim.nomEdicio}`}
-                width="200"
-                height="283"
-                loading="lazy"
-              />
-            </a>
+          return (
+            <article class="revista">
+              <a href={ultim.pdf} class="revista__portada">
+                <img
+                  src={`${ultim.portada}?w=400&auto=format`}
+                  alt={`Portada de ${r.nom}, ${ultim.nomEdicio}`}
+                  width="200"
+                  height="283"
+                  loading="lazy"
+                />
+              </a>
 
-            <div class="revista__info">
-              <span class="revista__etiqueta">{etiqueta}</span>
-              <h3 class="revista__nom">{r.nom}</h3>
-              {r.lema && <p class="revista__lema">{r.lema}</p>}
-              <hr />
-              <span class="revista__mini">Últim número</span>
-              <p class="revista__edicio">
-                {ultim.numero && `Núm. ${ultim.numero} · `}{ultim.nomEdicio}
-              </p>
-              {ultim.titular && <p class="revista__titular">{ultim.titular}</p>}
-              <div class="revista__botons">
-                <a href={ultim.pdf} class="btn btn-blau">Llegir</a>
-                <a href={`/revistes/${r.slug}`} class="btn btn-line">Tots els números</a>
-              </div>
-            </div>
-
-            {anteriors.length > 0 && (
-              <div class="revista__anteriors">
-                <span class="revista__mini">Anteriors</span>
-                {anteriors.map((n) => (
-                  <a href={n.pdf}>
-                    <img
-                      src={`${n.portada}?w=120&auto=format`}
-                      alt={`${r.nom}, ${n.nomEdicio}`}
-                      width="58"
-                      height="82"
-                      loading="lazy"
-                    />
+              <div class="revista__info">
+                <span class="revista__etiqueta">{etiqueta}</span>
+                <h3 class="revista__nom">{r.nom}</h3>
+                {r.lema && <p class="revista__lema">{r.lema}</p>}
+                <hr />
+                <span class="revista__mini">Últim número</span>
+                <p class="revista__edicio">
+                  {ultim.numero && `Núm. ${ultim.numero} · `}
+                  {ultim.nomEdicio}
+                </p>
+                {ultim.titular && (
+                  <p class="revista__titular">{ultim.titular}</p>
+                )}
+                <div class="revista__botons">
+                  <a href={ultim.pdf} class="btn btn--dark">
+                    Llegir
                   </a>
-                ))}
+                  <a href={`/revistes/${r.slug}`} class="btn btn--outline">
+                    Tots els números
+                  </a>
+                </div>
               </div>
-            )}
-          </article>
-        )
-      })}
+
+              {anteriors.length > 0 && (
+                <div class="revista__anteriors">
+                  <span class="revista__mini">Anteriors</span>
+                  {anteriors.map((n) => (
+                    <a href={n.pdf}>
+                      <img
+                        src={`${n.portada}?w=120&auto=format`}
+                        alt={`${r.nom}, ${n.nomEdicio}`}
+                        width="58"
+                        height="82"
+                        loading="lazy"
+                      />
+                    </a>
+                  ))}
+                </div>
+              )}
+            </article>
+          );
+        })
+      }
     </div>
 
-    {senseNumeros.map((r) => (
-      <p class="revistes__nota">
-        La <strong>{r.nom}</strong> apareixerà ací quan es pugen els seus números.
-      </p>
-    ))}
+    {
+      senseNumeros.map((r) => (
+        <p class="revistes__nota">
+          La <strong>{r.nom}</strong> apareixerà ací quan es pugen els seus
+          números.
+        </p>
+      ))
+    }
   </div>
 </section>
 
 <style lang="scss">
-  $blau: #14283A;
-  $verd: #1F5A57;
-  $gris: #4A5D6C;
-  $linia: #DCE3E8;
-  $paper: #F7F5F0;
+  @use "../../styles/abstracts" as *;
 
   .revistes {
     background: #fff;
     border-block: 1px solid $linia;
-    padding: 96px 0;
-
-    &__cap {
-      display: flex;
+    padding-block: 52px;
+    @include from("md") {
+      padding-block: 96px;
+    }
+  }
+  .revistes__inner {
+    @include container;
+  }
+  .revistes__cap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 32px;
+    @include from("md") {
+      flex-direction: row;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 24px;
       margin-bottom: 48px;
     }
-    &__eyebrow { display: block; margin-bottom: 14px; }
-    &__grid {
-      display: grid;
+  }
+  .revistes__eyebrow {
+    @include eyebrow;
+    display: block;
+    margin-bottom: 14px;
+  }
+  .revistes__enllac {
+    font-family: $font-sans;
+    font-weight: 700;
+    color: $blau-mar;
+    text-decoration: none;
+    border-bottom: 1.5px solid $daurat;
+    padding-bottom: 2px;
+  }
+  .revistes__grid {
+    display: grid;
+    gap: 24px;
+    @include from("md") {
       grid-template-columns: 1fr 1fr;
       gap: 40px;
     }
-    &__nota {
-      margin: 28px 0 0;
-      font-size: 14px;
-      color: $gris;
-      strong { color: $blau; }
+  }
+  .revistes__nota {
+    margin-top: 28px;
+    font-family: $font-sans;
+    font-size: 0.875rem;
+    color: $tinta-suau;
+    strong {
+      color: $tinta;
     }
   }
 
   .revista {
     background: $paper;
     border: 1px solid $linia;
-    padding: 32px;
+    padding: 24px;
     display: grid;
-    grid-template-columns: 200px 1fr;
-    gap: 28px;
-
-    &__portada img {
+    gap: 24px;
+    @include from("sm") {
+      grid-template-columns: 160px 1fr;
+    }
+    @include from("lg") {
+      grid-template-columns: 200px 1fr;
+      padding: 32px;
+      gap: 28px;
+    }
+  }
+  .revista__portada {
+    max-width: 200px;
+    img {
       width: 100%;
       height: auto;
-      display: block;
-      box-shadow: 0 2px 10px rgba($blau, 0.15);
+      box-shadow:
+        0 1px 2px rgba($tinta, 0.08),
+        0 12px 28px rgba($tinta, 0.14);
     }
-    &__info {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      hr { width: 100%; border: 0; border-top: 1px solid $linia; margin: 6px 0; }
-    }
-    &__etiqueta { color: $verd; }
-    &__nom { margin: 0; font-size: 32px; font-weight: 600; line-height: 1.05; }
-    &__lema { margin: 0; font-size: 15px; color: $gris; font-style: italic; }
-    &__edicio { margin: 0; font-size: 18px; font-weight: 600; }
-    &__titular { margin: 0; font-size: 15px; color: $gris; }
-    &__botons { display: flex; gap: 10px; margin-top: auto; }
-
-    &__anteriors {
-      grid-column: 1 / -1;
-      display: flex;
-      gap: 12px;
-      align-items: center;
+  }
+  .revista__info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    hr {
+      border: 0;
       border-top: 1px solid $linia;
-      padding-top: 20px;
-      img {
-        width: 58px;
-        aspect-ratio: 210 / 297;
-        object-fit: cover;
-        object-position: top;
-        border: 1px solid $linia;
-        display: block;
-      }
+      margin-block: 6px;
     }
   }
-
-  @media (max-width: 900px) {
-    .revistes__grid { grid-template-columns: 1fr; }
-    .revistes__cap { flex-direction: column; align-items: flex-start; }
+  .revista__etiqueta,
+  .revista__mini {
+    font-family: $font-sans;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $tinta-suau;
   }
-  @media (max-width: 520px) {
-    .revista { grid-template-columns: 1fr; padding: 24px; }
-    .revista__portada { max-width: 200px; }
+  .revista__etiqueta {
+    color: $verd-mar;
+  }
+  .revista__nom {
+    font-size: 2rem;
+    line-height: 1.05;
+  }
+  .revista__lema {
+    font-family: $font-sans;
+    font-size: 0.9375rem;
+    font-style: italic;
+    color: $tinta-suau;
+  }
+  .revista__edicio {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .revista__titular {
+    font-family: $font-sans;
+    font-size: 0.9375rem;
+    color: $tinta-suau;
+  }
+  .revista__botons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: auto;
+    .btn {
+      padding: 10px 16px;
+      font-size: 0.875rem;
+    }
+  }
+  .revista__anteriors {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    border-top: 1px solid $linia;
+    padding-top: 20px;
+    img {
+      width: 58px;
+      aspect-ratio: 210 / 297;
+      object-fit: cover;
+      object-position: top;
+      border: 1px solid $linia;
+    }
   }
 </style>
