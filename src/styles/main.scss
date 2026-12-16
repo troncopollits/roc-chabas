@@ -4,15 +4,15 @@
 
 // Variables CSS: usables en cualquier componente sin importar Sass
 :root {
-  --color-primary: #{$blau-mar};
-  --color-accent: #{$verd-mar};
-  --color-text: #{$tinta};
-  --color-muted: #{$tinta-suau};
-  --color-gold: #{$daurat};
-  --color-bg: #{$paper};
-  --color-alt: #{$boira};
-  --color-line: #{$linia};
-  --font-serif: #{$font-serif};
-  --font-sans: #{$font-sans};
-  --radius: #{$radius};
+  --color-principal: #{$azul-mar};
+  --color-acento: #{$verde-mar};
+  --color-texto: #{$tinta};
+  --color-suave: #{$tinta-suave};
+  --color-dorado: #{$dorado};
+  --color-fondo: #{$papel};
+  --color-alterno: #{$niebla};
+  --color-linea: #{$linea};
+  --fuente-serif: #{$fuente-serif};
+  --fuente-sans: #{$fuente-sans};
+  --radio: #{$radio};
 }

@@ -17,17 +17,17 @@ const arxiuUrl = localizePath(lang, "arxiu");
 const mides = { widths: [240, 480], sizes: "(min-width: 900px) 240px, 40vw" };
 ---
 
-<section class="hero">
-  <div class="hero__inner">
-    <div class="hero__text">
-      <span class="hero__eyebrow">{c.eyebrow}</span>
-      <h1 class="hero__title">{c.title}</h1>
-      <p class="hero__lead">{c.text}</p>
+<section class="portada">
+  <div class="portada__contenedor">
+    <div class="portada__texto">
+      <span class="portada__antetitulo">{c.eyebrow}</span>
+      <h1 class="portada__titulo">{c.title}</h1>
+      <p class="portada__entradilla">{c.text}</p>
 
-      <form class="cerca" action={arxiuUrl} method="get" role="search">
-        <label for="cerca-input" class="visually-hidden">{c.searchLabel}</label>
+      <form class="buscador" action={arxiuUrl} method="get" role="search">
+        <label for="cerca-input" class="solo-lectores">{c.searchLabel}</label>
         <svg
-          class="cerca__icona"
+          class="buscador__icono"
           width="20"
           height="20"
           viewBox="0 0 24 24"
@@ -48,13 +48,13 @@ const mides = { widths: [240, 480], sizes: "(min-width: 900px) 240px, 40vw" };
         <button type="submit">{c.button}</button>
       </form>
 
-      <div class="suggeriments">
-        <span class="suggeriments__label">{c.suggestionsLabel}</span>
+      <div class="sugerencias">
+        <span class="sugerencias__etiqueta">{c.suggestionsLabel}</span>
         <ul>
           {
             c.suggestions.map((s) => (
               <li>
-                <a class="chip" href={`${arxiuUrl}?q=${encodeURIComponent(s)}`}>
+                <a class="etiqueta" href={`${arxiuUrl}?q=${encodeURIComponent(s)}`}>
                   {s}
                 </a>
               </li>
@@ -63,7 +63,7 @@ const mides = { widths: [240, 480], sizes: "(min-width: 900px) 240px, 40vw" };
         </ul>
       </div>
 
-      <a class="hero__enllac" href={arxiuUrl}>{c.ctaArxiu}</a>
+      <a class="portada__enlace" href={arxiuUrl}>{c.ctaArxiu}</a>
     </div>
 
     <div class="collage" aria-hidden="true">
@@ -85,13 +85,13 @@ const mides = { widths: [240, 480], sizes: "(min-width: 900px) 240px, 40vw" };
         {...mides}
         class="collage__doc collage__doc--3"
       />
-      <span class="collage__label collage__label--1"
+      <span class="collage__etiqueta collage__etiqueta--1"
         >Renaiximent · Núm. 4 · 2020</span
       >
-      <span class="collage__label collage__label--2"
+      <span class="collage__etiqueta collage__etiqueta--2"
         >Terra Valenciana · Extra de Nadal · 2021</span
       >
-      <span class="collage__label collage__label--3">Roc Chabàs · 1874</span>
+      <span class="collage__etiqueta collage__etiqueta--3">Roc Chabàs · 1874</span>
     </div>
   </div>
 </section>
@@ -99,17 +99,17 @@ const mides = { widths: [240, 480], sizes: "(min-width: 900px) 240px, 40vw" };
 <style lang="scss">
   @use "../../styles/abstracts" as *;
 
-  .hero {
-    background: $pergami;
-    border-bottom: 1px solid $pergami-linia;
+  .portada {
+    background: $pergamino;
+    border-bottom: 1px solid $pergamino-linea;
     overflow: hidden;
   }
-  .hero__inner {
-    @include container;
+  .portada__contenedor {
+    @include contenedor;
     display: grid;
     gap: 48px;
     padding-block: 40px 56px;
-    @include from("md") {
+    @include desde("md") {
       grid-template-columns: 1.08fr 0.92fr;
       gap: 56px;
       align-items: center;
@@ -118,92 +118,92 @@ const mides = { widths: [240, 480], sizes: "(min-width: 900px) 240px, 40vw" };
     }
   }
 
-  // ===== Columna de text =====
-  .hero__text {
+  // ===== Columna de texto =====
+  .portada__texto {
     display: flex;
     flex-direction: column;
     gap: 22px;
-    @include from("md") {
+    @include desde("md") {
       gap: 26px;
     }
   }
-  .hero__eyebrow {
-    @include eyebrow;
+  .portada__antetitulo {
+    @include antetitulo;
   }
-  .hero__title {
+  .portada__titulo {
     color: $tinta;
     line-height: 1.02;
     letter-spacing: -0.015em;
   }
-  .hero__lead {
+  .portada__entradilla {
     font-size: 1.1875rem;
-    color: $tinta-suau;
+    color: $tinta-suave;
     max-width: 540px;
   }
-  .hero__enllac {
+  .portada__enlace {
     align-self: flex-start;
-    font-family: $font-sans;
+    font-family: $fuente-sans;
     font-weight: 700;
-    color: $blau-mar;
+    color: $azul-mar;
     text-decoration: none;
-    border-bottom: 1.5px solid $daurat;
+    border-bottom: 1.5px solid $dorado;
     padding-bottom: 2px;
   }
 
   // ===== Buscador =====
-  .cerca {
+  .buscador {
     display: flex;
     align-items: center;
     max-width: 600px;
     background: #fff;
-    border: 1.5px solid $blau-mar;
+    border: 1.5px solid $azul-mar;
     border-radius: 3px;
-    box-shadow: 0 8px 24px rgba($blau-mar, 0.1);
+    box-shadow: 0 8px 24px rgba($azul-mar, 0.1);
 
     &:focus-within {
-      outline: 3px solid rgba($verd-mar, 0.35);
+      outline: 3px solid rgba($verde-mar, 0.35);
       outline-offset: 2px;
     }
   }
-  .cerca__icona {
+  .buscador__icono {
     flex-shrink: 0;
     margin-left: 16px;
-    color: $tinta-suau;
+    color: $tinta-suave;
   }
-  .cerca input {
+  .buscador input {
     flex: 1;
     min-width: 0;
     border: 0;
     outline: 0;
     background: transparent;
     color: $tinta;
-    font-family: $font-sans;
+    font-family: $fuente-sans;
     font-size: 1rem;
     padding: 16px 12px;
-    @include from("md") {
+    @include desde("md") {
       font-size: 1.0625rem;
       padding: 18px 14px;
     }
   }
-  .cerca button {
+  .buscador button {
     align-self: stretch;
     border: 0;
-    background: $verd-mar;
+    background: $verde-mar;
     color: #fff;
-    font-family: $font-sans;
+    font-family: $fuente-sans;
     font-weight: 700;
     padding-inline: 18px;
     cursor: pointer;
     &:hover {
-      background: $verd-fosc;
+      background: $verde-oscuro;
     }
-    @include from("md") {
+    @include desde("md") {
       padding-inline: 26px;
     }
   }
 
-  // ===== Suggeriments =====
-  .suggeriments {
+  // ===== Sugerencias =====
+  .sugerencias {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -213,28 +213,28 @@ const mides = { widths: [240, 480], sizes: "(min-width: 900px) 240px, 40vw" };
       display: contents;
     }
   }
-  .suggeriments__label {
-    font-family: $font-sans;
+  .sugerencias__etiqueta {
+    font-family: $fuente-sans;
     font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: $tinta-suau;
+    color: $tinta-suave;
     margin-right: 4px;
   }
-  .chip {
+  .etiqueta {
     display: inline-block;
-    font-family: $font-sans;
+    font-family: $fuente-sans;
     font-size: 0.875rem;
     font-weight: 600;
-    color: $blau-mar;
+    color: $azul-mar;
     background: #fff;
-    border: 1px solid $linia-forta;
+    border: 1px solid $linea-fuerte;
     border-radius: 999px;
     padding: 7px 14px;
     text-decoration: none;
     &:hover {
-      border-color: $blau-mar;
+      border-color: $azul-mar;
     }
   }
 
@@ -245,7 +245,7 @@ const mides = { widths: [240, 480], sizes: "(min-width: 900px) 240px, 40vw" };
     max-width: 440px;
     margin-inline: auto;
     aspect-ratio: 1 / 1.05;
-    @include from("md") {
+    @include desde("md") {
       max-width: none;
     }
   }
@@ -278,19 +278,19 @@ const mides = { widths: [240, 480], sizes: "(min-width: 900px) 240px, 40vw" };
       transform: rotate(-1deg);
     }
   }
-  .collage__label {
+  .collage__etiqueta {
     position: absolute;
-    font-family: $font-sans;
+    font-family: $fuente-sans;
     font-size: 0.625rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     white-space: nowrap;
-    background: $pergami;
+    background: $pergamino;
     color: $sepia;
-    border: 1px solid $pergami-fort;
+    border: 1px solid $pergamino-fuerte;
     padding: 4px 8px;
-    @include from("md") {
+    @include desde("md") {
       font-size: 0.6875rem;
       padding: 5px 9px;
     }
@@ -312,8 +312,8 @@ const mides = { widths: [240, 480], sizes: "(min-width: 900px) 240px, 40vw" };
     }
   }
 
-  // Visible només per a lectors de pantalla
-  .visually-hidden {
+  // Solo visible para lectores de pantalla
+  .solo-lectores {
     position: absolute;
     width: 1px;
     height: 1px;

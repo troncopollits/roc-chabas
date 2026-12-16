@@ -7,13 +7,13 @@ const t = useTranslations(lang);
 const year = new Date().getFullYear();
 ---
 
-<footer class="footer">
-  <div class="footer__inner">
-    <div class="footer__brand">
-      <p class="footer__name">Associació Cultural Roc Chabàs · la Marina</p>
+<footer class="pie">
+  <div class="pie__contenedor">
+    <div class="pie__marca">
+      <p class="pie__nombre">Associació Cultural Roc Chabàs · la Marina</p>
       <p>{t("footer.place")}<br />[correu@associacio.org]</p>
     </div>
-    <nav class="footer__nav" aria-label="Peu">
+    <nav class="pie__menu" aria-label="Peu">
       {
         [...mainNav, ...legalNav].map((item) => (
           <a href={localizePath(lang, item.path)}>{t(item.key)}</a>
@@ -21,7 +21,7 @@ const year = new Date().getFullYear();
       }
     </nav>
   </div>
-  <p class="footer__copy">
+  <p class="pie__derechos">
     © {year} Associació Cultural Roc Chabàs · la Marina
   </p>
 </footer>
@@ -29,46 +29,46 @@ const year = new Date().getFullYear();
 <style lang="scss">
   @use "../styles/abstracts" as *;
 
-  .footer {
+  .pie {
     background: $tinta;
-    color: $linia;
+    color: $linea;
     padding-block: 48px 28px;
   }
-  .footer__inner {
-    @include container;
+  .pie__contenedor {
+    @include contenedor;
     display: flex;
     flex-direction: column;
     gap: 32px;
-    @include from("md") {
+    @include desde("md") {
       flex-direction: row;
       justify-content: space-between;
     }
   }
-  .footer__name {
+  .pie__nombre {
     font-size: 1.375rem;
     font-weight: 600;
-    color: $paper;
+    color: $papel;
     margin-bottom: 8px;
   }
-  .footer__nav {
+  .pie__menu {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 10px 32px;
-    font-family: $font-sans;
+    font-family: $fuente-sans;
     a {
-      color: $linia;
+      color: $linea;
       text-decoration: none;
       &:hover {
-        color: $paper;
+        color: $papel;
       }
     }
   }
-  .footer__copy {
-    @include container;
+  .pie__derechos {
+    @include contenedor;
     margin-top: 32px;
     padding-top: 20px;
-    border-top: 1px solid rgba($paper, 0.12);
-    font-family: $font-sans;
+    border-top: 1px solid rgba($papel, 0.12);
+    font-family: $fuente-sans;
     font-size: 0.8125rem;
     color: #9fb0be;
   }

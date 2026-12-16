@@ -3,29 +3,29 @@
 @use "variables" as *;
 
 // Mobile first: los estilos base son para móvil y esto añade a partir de X
-@mixin from($bp) {
-  @media (min-width: map.get($breakpoints, $bp)) {
+@mixin desde($punto) {
+  @media (min-width: map.get($puntos-corte, $punto)) {
     @content;
   }
 }
 
 // Contenedor centrado con márgenes laterales
-@mixin container {
+@mixin contenedor {
   width: 100%;
-  max-width: $max-width;
+  max-width: $ancho-maximo;
   margin-inline: auto;
   padding-inline: 20px;
-  @include from("md") {
+  @include desde("md") {
     padding-inline: 24px;
   }
 }
 
 // Etiqueta pequeña en mayúsculas ("El nostre referent", "La Revista"...)
-@mixin eyebrow {
-  font-family: $font-sans;
+@mixin antetitulo {
+  font-family: $fuente-sans;
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: var(--color-acento);
 }

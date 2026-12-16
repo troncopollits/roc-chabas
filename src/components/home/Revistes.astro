@@ -8,22 +8,22 @@ const { lang } = Astro.props;
 
 const revistes = await sanity.fetch(revistesPortada);
 
-// Separem: les que tenen números i les que encara no
+// Separamos: las que tienen números y las que todavía no
 const ambNumeros = revistes.filter((r) => r.numeros.length > 0);
 const senseNumeros = revistes.filter((r) => r.numeros.length === 0);
 ---
 
-<section class="revistes">
-  <div class="revistes__inner">
-    <header class="revistes__cap">
+<section class="revistas">
+  <div class="revistas__contenedor">
+    <header class="revistas__cabecera">
       <div>
-        <span class="revistes__eyebrow">Les nostres revistes</span>
-        <h2 class="revistes__titol">Publicacions de l'Associació</h2>
+        <span class="revistas__antetitulo">Les nostres revistes</span>
+        <h2 class="revistas__titulo">Publicacions de l'Associació</h2>
       </div>
-      <a class="revistes__enllac" href="/revistes">Totes les revistes →</a>
+      <a class="revistas__enlace" href="/revistes">Totes les revistes →</a>
     </header>
 
-    <div class="revistes__grid">
+    <div class="revistas__rejilla">
       {
         ambNumeros.map((r) => {
           const [ultim, ...anteriors] = r.numeros;
@@ -45,29 +45,29 @@ const senseNumeros = revistes.filter((r) => r.numeros.length === 0);
 
               <div class="revista__info">
                 <span class="revista__etiqueta">{etiqueta}</span>
-                <h3 class="revista__nom">{r.nom}</h3>
+                <h3 class="revista__nombre">{r.nom}</h3>
                 {r.lema && <p class="revista__lema">{r.lema}</p>}
                 <hr />
                 <span class="revista__mini">Últim número</span>
-                <p class="revista__edicio">
+                <p class="revista__edicion">
                   {ultim.numero && `Núm. ${ultim.numero} · `}
                   {ultim.nomEdicio}
                 </p>
                 {ultim.titular && (
                   <p class="revista__titular">{ultim.titular}</p>
                 )}
-                <div class="revista__botons">
-                  <a href={ultim.pdf} class="btn btn--dark">
+                <div class="revista__botones">
+                  <a href={ultim.pdf} class="boton boton--oscuro">
                     Llegir
                   </a>
-                  <a href={`/revistes/${r.slug}`} class="btn btn--outline">
+                  <a href={`/revistes/${r.slug}`} class="boton boton--contorno">
                     Tots els números
                   </a>
                 </div>
               </div>
 
               {anteriors.length > 0 && (
-                <div class="revista__anteriors">
+                <div class="revista__anteriores">
                   <span class="revista__mini">Anteriors</span>
                   {anteriors.map((n) => (
                     <a href={n.pdf}>
@@ -90,7 +90,7 @@ const senseNumeros = revistes.filter((r) => r.numeros.length === 0);
 
     {
       senseNumeros.map((r) => (
-        <p class="revistes__nota">
+        <p class="revistas__nota">
           La <strong>{r.nom}</strong> apareixerà ací quan es pugen els seus
           números.
         </p>
@@ -102,70 +102,70 @@ const senseNumeros = revistes.filter((r) => r.numeros.length === 0);
 <style lang="scss">
   @use "../../styles/abstracts" as *;
 
-  .revistes {
+  .revistas {
     background: #fff;
-    border-block: 1px solid $linia;
+    border-block: 1px solid $linea;
     padding-block: 52px;
-    @include from("md") {
+    @include desde("md") {
       padding-block: 96px;
     }
   }
-  .revistes__inner {
-    @include container;
+  .revistas__contenedor {
+    @include contenedor;
   }
-  .revistes__cap {
+  .revistas__cabecera {
     display: flex;
     flex-direction: column;
     gap: 16px;
     margin-bottom: 32px;
-    @include from("md") {
+    @include desde("md") {
       flex-direction: row;
       align-items: flex-end;
       justify-content: space-between;
       margin-bottom: 48px;
     }
   }
-  .revistes__eyebrow {
-    @include eyebrow;
+  .revistas__antetitulo {
+    @include antetitulo;
     display: block;
     margin-bottom: 14px;
   }
-  .revistes__enllac {
-    font-family: $font-sans;
+  .revistas__enlace {
+    font-family: $fuente-sans;
     font-weight: 700;
-    color: $blau-mar;
+    color: $azul-mar;
     text-decoration: none;
-    border-bottom: 1.5px solid $daurat;
+    border-bottom: 1.5px solid $dorado;
     padding-bottom: 2px;
   }
-  .revistes__grid {
+  .revistas__rejilla {
     display: grid;
     gap: 24px;
-    @include from("md") {
+    @include desde("md") {
       grid-template-columns: 1fr 1fr;
       gap: 40px;
     }
   }
-  .revistes__nota {
+  .revistas__nota {
     margin-top: 28px;
-    font-family: $font-sans;
+    font-family: $fuente-sans;
     font-size: 0.875rem;
-    color: $tinta-suau;
+    color: $tinta-suave;
     strong {
       color: $tinta;
     }
   }
 
   .revista {
-    background: $paper;
-    border: 1px solid $linia;
+    background: $papel;
+    border: 1px solid $linea;
     padding: 24px;
     display: grid;
     gap: 24px;
-    @include from("sm") {
+    @include desde("sm") {
       grid-template-columns: 160px 1fr;
     }
-    @include from("lg") {
+    @include desde("lg") {
       grid-template-columns: 200px 1fr;
       padding: 32px;
       gap: 28px;
@@ -187,64 +187,64 @@ const senseNumeros = revistes.filter((r) => r.numeros.length === 0);
     gap: 12px;
     hr {
       border: 0;
-      border-top: 1px solid $linia;
+      border-top: 1px solid $linea;
       margin-block: 6px;
     }
   }
   .revista__etiqueta,
   .revista__mini {
-    font-family: $font-sans;
+    font-family: $fuente-sans;
     font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: $tinta-suau;
+    color: $tinta-suave;
   }
   .revista__etiqueta {
-    color: $verd-mar;
+    color: $verde-mar;
   }
-  .revista__nom {
+  .revista__nombre {
     font-size: 2rem;
     line-height: 1.05;
   }
   .revista__lema {
-    font-family: $font-sans;
+    font-family: $fuente-sans;
     font-size: 0.9375rem;
     font-style: italic;
-    color: $tinta-suau;
+    color: $tinta-suave;
   }
-  .revista__edicio {
+  .revista__edicion {
     font-size: 1.125rem;
     font-weight: 600;
   }
   .revista__titular {
-    font-family: $font-sans;
+    font-family: $fuente-sans;
     font-size: 0.9375rem;
-    color: $tinta-suau;
+    color: $tinta-suave;
   }
-  .revista__botons {
+  .revista__botones {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     margin-top: auto;
-    .btn {
+    .boton {
       padding: 10px 16px;
       font-size: 0.875rem;
     }
   }
-  .revista__anteriors {
+  .revista__anteriores {
     grid-column: 1 / -1;
     display: flex;
     gap: 12px;
     align-items: center;
-    border-top: 1px solid $linia;
+    border-top: 1px solid $linea;
     padding-top: 20px;
     img {
       width: 58px;
       aspect-ratio: 210 / 297;
       object-fit: cover;
       object-position: top;
-      border: 1px solid $linia;
+      border: 1px solid $linea;
     }
   }
 </style>

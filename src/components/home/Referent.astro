@@ -11,10 +11,10 @@ const { lang } = Astro.props;
 const c = home[lang].referent;
 ---
 
-<section class="referent">
-  <div class="referent__inner">
-    <figure class="retrat">
-      <div class="retrat__marc">
+<section class="referente">
+  <div class="referente__contenedor">
+    <figure class="retrato">
+      <div class="retrato__marco">
         <Image
           src={retrat}
           alt={c.imageAlt}
@@ -25,25 +25,25 @@ const c = home[lang].referent;
       <figcaption>{c.imageCaption}</figcaption>
     </figure>
 
-    <div class="referent__cap">
-      <span class="referent__eyebrow">{c.eyebrow}</span>
-      <h2 class="referent__nom">Roc Chabàs i Llorens</h2>
-      <p class="referent__rols">{c.roles}</p>
+    <div class="referente__cabecera">
+      <span class="referente__antetitulo">{c.eyebrow}</span>
+      <h2 class="referente__nombre">Roc Chabàs i Llorens</h2>
+      <p class="referente__cargos">{c.roles}</p>
     </div>
 
-    <div class="referent__cos">
-      <p class="referent__desc">{c.text}</p>
+    <div class="referente__cuerpo">
+      <p class="referente__descripcion">{c.text}</p>
 
-      <div class="registre" data-registre>
-        <div class="registre__cap">
+      <div class="registro" data-registro>
+        <div class="registro__cabecera">
           <span>{c.registreTitle}</span>
           <span>{c.registreRange}</span>
         </div>
 
-        <dl class="registre__files">
+        <dl class="registro__filas">
           {
             c.fites.map((f, i) => (
-              <div class="registre__fila" style={`--i: ${i}`}>
+              <div class="registro__fila" style={`--i: ${i}`}>
                 <dt>{f.any}</dt>
                 <dd>
                   {f.text}
@@ -54,7 +54,7 @@ const c = home[lang].referent;
             ))
           }
           <div
-            class="registre__fila registre__fila--fi"
+            class="registro__fila registro__fila--final"
             style={`--i: ${c.fites.length}`}
           >
             <dt>{c.fi.any}</dt>
@@ -65,7 +65,7 @@ const c = home[lang].referent;
 
       <a
         href={localizePath(lang, "roc-chabas")}
-        class="btn btn--dark referent__cta"
+        class="boton boton--oscuro referente__accion"
       >
         {c.cta}
       </a>
@@ -74,36 +74,36 @@ const c = home[lang].referent;
 </section>
 
 <script>
-  const registre = document.querySelector<HTMLElement>("[data-registre]");
-  const menysMoviment = window.matchMedia(
+  const registro = document.querySelector<HTMLElement>("[data-registro]");
+  const menosMovimiento = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   ).matches;
 
-  if (registre && !menysMoviment) {
-    registre.classList.add("is-ready");
+  if (registro && !menosMovimiento) {
+    registro.classList.add("esta-listo");
 
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
-          registre.classList.add("is-visible");
+          registro.classList.add("es-visible");
           observer.disconnect();
         }
       },
       { threshold: 0.3 }
     );
 
-    observer.observe(registre);
+    observer.observe(registro);
   }
 </script>
 
 <style lang="scss">
   @use "../../styles/abstracts" as *;
 
-  .referent {
-    background: $paper;
+  .referente {
+    background: $papel;
   }
-  .referent__inner {
-    @include container;
+  .referente__contenedor {
+    @include contenedor;
     display: grid;
     grid-template-areas:
       "cap"
@@ -112,7 +112,7 @@ const c = home[lang].referent;
     gap: 32px;
     padding-block: 56px;
 
-    @include from("md") {
+    @include desde("md") {
       grid-template-columns: minmax(280px, 360px) 1fr;
       grid-template-areas:
         "retrat cap"
@@ -123,14 +123,14 @@ const c = home[lang].referent;
     }
   }
 
-  // ===== Retrat =====
-  .retrat {
+  // ===== Retrato =====
+  .retrato {
     grid-area: retrat;
     width: 100%;
     max-width: 280px;
     margin: 0 auto;
 
-    @include from("md") {
+    @include desde("md") {
       align-self: center;
       max-width: none;
       margin: 0;
@@ -138,19 +138,19 @@ const c = home[lang].referent;
 
     figcaption {
       margin-top: 26px;
-      font-family: $font-sans;
+      font-family: $fuente-sans;
       font-size: 0.8125rem;
-      color: $tinta-suau;
+      color: $tinta-suave;
     }
   }
-  .retrat__marc {
-    outline: 1px solid $verd-mar;
+  .retrato__marco {
+    outline: 1px solid $verde-mar;
     outline-offset: 10px;
     box-shadow:
       0 2px 4px rgba($tinta, 0.08),
       0 24px 50px rgba($tinta, 0.18);
 
-    @include from("md") {
+    @include desde("md") {
       outline-offset: 14px;
     }
 
@@ -161,122 +161,122 @@ const c = home[lang].referent;
     }
   }
 
-  // ===== Text =====
-  .referent__cap {
+  // ===== Texto =====
+  .referente__cabecera {
     grid-area: cap;
     display: flex;
     flex-direction: column;
     gap: 18px;
 
-    @include from("md") {
+    @include desde("md") {
       align-self: end;
     }
   }
-  .referent__cos {
+  .referente__cuerpo {
     grid-area: cos;
     display: flex;
     flex-direction: column;
     gap: 18px;
 
-    @include from("md") {
+    @include desde("md") {
       gap: 20px;
       align-self: start;
     }
   }
-  .referent__eyebrow {
-    @include eyebrow;
+  .referente__antetitulo {
+    @include antetitulo;
   }
-  .referent__nom {
+  .referente__nombre {
     font-size: clamp(2.25rem, 5vw, 3.5rem);
     line-height: 1.02;
     color: $tinta;
   }
-  .referent__rols {
+  .referente__cargos {
     margin-top: -6px;
     font-style: italic;
     font-size: 1.25rem;
-    color: $tinta-suau;
+    color: $tinta-suave;
   }
-  .referent__desc {
+  .referente__descripcion {
     font-size: 1.0625rem;
     line-height: 1.6;
     max-width: 600px;
-    @include from("md") {
+    @include desde("md") {
       font-size: 1.125rem;
     }
   }
-  .referent__cta {
+  .referente__accion {
     align-self: flex-start;
     margin-top: 10px;
   }
 
-  // ===== Registre =====
-  .registre {
+  // ===== Registro =====
+  .registro {
     margin-top: 6px;
     border-top: 2px solid $tinta;
   }
-  .registre__cap {
+  .registro__cabecera {
     display: flex;
     justify-content: space-between;
     padding-block: 10px;
-    border-bottom: 1px solid $linia-forta;
-    font-family: $font-sans;
+    border-bottom: 1px solid $linea-fuerte;
+    font-family: $fuente-sans;
     font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: $tinta-suau;
+    color: $tinta-suave;
   }
-  .registre__files {
+  .registro__filas {
     display: grid;
     margin: 0;
 
-    @include from("sm") {
+    @include desde("sm") {
       grid-template-columns: 1fr 1fr;
       column-gap: 40px;
     }
   }
-  .registre__fila {
+  .registro__fila {
     display: grid;
     grid-template-columns: 76px 1fr;
     align-items: baseline;
     padding-block: 14px;
-    border-bottom: 1px solid $linia-forta;
+    border-bottom: 1px solid $linea-fuerte;
 
     dt {
       font-size: 1.75rem;
       font-weight: 600;
       line-height: 1;
-      color: $daurat-fosc;
+      color: $dorado-oscuro;
     }
     dd {
       margin: 0;
-      font-family: $font-sans;
+      font-family: $fuente-sans;
       font-size: 0.96875rem;
       font-weight: 600;
       line-height: 1.3;
       color: $tinta;
     }
   }
-  .registre__fila--fi {
+  .registro__fila--final {
     grid-column: 1 / -1;
     margin-top: 14px;
     padding: 16px 20px;
-    background: $verd-boira;
+    background: $verde-niebla;
     border-bottom: 0;
-    border-left: 3px solid $verd-mar;
+    border-left: 3px solid $verde-mar;
 
     dt {
-      color: $verd-mar;
+      color: $verde-mar;
     }
   }
 
-  // ===== Animació (una sola vegada) =====
-  .registre.is-ready .registre__fila {
+  // ===== Animación (una sola vez) =====
+  .registro.is-ready .registro__fila {
     opacity: 0;
     transform: translateY(8px);
   }
-  .registre.is-visible .registre__fila {
+  .registro.is-visible .registro__fila {
     opacity: 1;
     transform: none;
     transition:
@@ -284,7 +284,7 @@ const c = home[lang].referent;
       transform 0.5s ease;
     transition-delay: calc(var(--i) * 120ms);
   }
-  .registre.is-visible .registre__fila--fi {
+  .registro.is-visible .registro__fila--final {
     transition-delay: calc(var(--i) * 120ms + 200ms);
   }
 </style>

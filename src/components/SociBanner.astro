@@ -8,13 +8,13 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<section class="soci">
-  <div class="soci__inner">
-    <div class="soci__text">
+<section class="socio">
+  <div class="socio__contenedor">
+    <div class="socio__texto">
       <h2>{t("soci.title")}</h2>
       <p>{t("soci.text")}</p>
     </div>
-    <a href={localizePath(lang, "fes-te-soci")} class="btn soci__btn"
+    <a href={localizePath(lang, "fes-te-soci")} class="boton socio__boton"
       >{t("soci.cta")}</a
     >
   </div>
@@ -23,24 +23,24 @@ const t = useTranslations(lang);
 <style lang="scss">
   @use "../styles/abstracts" as *;
 
-  .soci {
-    background: $verd-mar;
+  .socio {
+    background: $verde-mar;
     color: #fff;
   }
-  .soci__inner {
-    @include container;
+  .socio__contenedor {
+    @include contenedor;
     display: flex;
     flex-direction: column;
     gap: 24px;
     padding-block: 48px;
-    @include from("md") {
+    @include desde("md") {
       flex-direction: row;
       justify-content: space-between;
       align-items: center;
       padding-block: 72px;
     }
   }
-  .soci__text {
+  .socio__texto {
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -53,13 +53,13 @@ const t = useTranslations(lang);
     font-size: 1.125rem;
     color: #e6f2f1;
   }
-  .soci__btn {
-    background: $paper;
+  .socio__boton {
+    background: $papel;
     color: $tinta;
     white-space: nowrap;
     &:hover {
-      background: $daurat;
-      color: $blau-mar;
+      background: $dorado;
+      color: $azul-mar;
     }
   }
 </style>

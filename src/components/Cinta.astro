@@ -15,16 +15,16 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
 ---
 
 <div class="cinta">
-  <div class="cinta__inner">
-    <p class="cinta__text">
-      <span class="cinta__estrela" aria-hidden="true">✦</span>
-      <span class="cinta__llarg">{t("cinta.text")}</span>
-      <span class="cinta__curt">{t("cinta.textCurt")}</span>
+  <div class="cinta__contenedor">
+    <p class="cinta__texto">
+      <span class="cinta__estrella" aria-hidden="true">✦</span>
+      <span class="cinta__largo">{t("cinta.text")}</span>
+      <span class="cinta__corto">{t("cinta.textCurt")}</span>
       <span aria-hidden="true"> ·</span>
       <a href={localizePath(lang, "normes-del-puig")}>{t("cinta.link")}</a>
     </p>
 
-    <nav class="cinta__idiomes" aria-label={t("cinta.idiomes")}>
+    <nav class="cinta__idiomas" aria-label={t("cinta.idiomes")}>
       {
         Object.entries(languages).map(([code, name]) => (
           <a
@@ -44,13 +44,13 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
   @use "../styles/abstracts" as *;
 
   .cinta {
-    background: $blau-mar;
+    background: $azul-mar;
     color: #e2e9ee;
-    font-family: $font-sans;
+    font-family: $fuente-sans;
     font-size: 0.8125rem;
   }
-  .cinta__inner {
-    @include container;
+  .cinta__contenedor {
+    @include contenedor;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -59,45 +59,45 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
     padding-block: 6px;
   }
 
-  // ===== Text =====
-  .cinta__text {
+  // ===== Texto =====
+  .cinta__texto {
     line-height: 1.35;
 
     a {
       color: #fff;
       font-weight: 700;
       text-decoration: none;
-      border-bottom: 1px solid $daurat;
+      border-bottom: 1px solid $dorado;
 
       &:hover {
         border-bottom-width: 2px;
       }
       &:focus-visible {
-        outline: 2px solid $daurat;
+        outline: 2px solid $dorado;
         outline-offset: 3px;
       }
     }
   }
-  .cinta__estrela {
-    color: $daurat;
+  .cinta__estrella {
+    color: $dorado;
     margin-right: 6px;
   }
 
-  // Mòbil: text curt · Des de 900 px: text llarg
-  .cinta__llarg {
+  // Móvil: texto corto · Desde 900 px: texto largo
+  .cinta__largo {
     display: none;
   }
-  @include from("md") {
-    .cinta__llarg {
+  @include desde("md") {
+    .cinta__largo {
       display: inline;
     }
-    .cinta__curt {
+    .cinta__corto {
       display: none;
     }
   }
 
-  // ===== Idiomes =====
-  .cinta__idiomes {
+  // ===== Idiomas =====
+  .cinta__idiomas {
     display: flex;
     flex-shrink: 0;
 
@@ -115,7 +115,7 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
         color: #fff;
       }
       &:focus-visible {
-        outline: 2px solid $daurat;
+        outline: 2px solid $dorado;
         outline-offset: 1px;
       }
     }

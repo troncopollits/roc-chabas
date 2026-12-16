@@ -12,24 +12,24 @@ const t = useTranslations(lang);
 const currentPath = getPathWithoutLang(Astro.url.pathname);
 ---
 
-<header class="header">
-  <div class="header__inner">
+<header class="cabecera">
+  <div class="cabecera__contenedor">
     <a href="/" class="logo">
-      <span class="logo__seal">RC</span>
-      <span class="logo__text">
-        <span class="logo__small">Associació Cultural</span>
-        <span class="logo__name">Roc Chabàs · la Marina</span>
+      <span class="logo__sello">RC</span>
+      <span class="logo__texto">
+        <span class="logo__pequeno">Associació Cultural</span>
+        <span class="logo__nombre">Roc Chabàs · la Marina</span>
       </span>
     </a>
 
-    <nav class="nav" aria-label="Menú principal">
-      <ul class="nav__list">
+    <nav class="menu" aria-label="Menú principal">
+      <ul class="menu__lista">
         {
           mainNav.map((item) => (
             <li>
               <a
                 href={localizePath(lang, item.path)}
-                class="nav__link"
+                class="menu__enlace"
                 aria-current={currentPath === item.path ? "page" : undefined}
               >
                 {t(item.key)}
@@ -40,10 +40,10 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
       </ul>
     </nav>
 
-    <div class="header__actions">
+    <div class="cabecera__acciones">
       <a
         href={localizePath(lang, "arxiu") + "#busca"}
-        class="icon-btn"
+        class="boton-icono"
         aria-label={t("header.search")}
       >
         <svg
@@ -59,7 +59,7 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
           ></path></svg
         >
       </a>
-      <div class="lang">
+      <div class="idiomas">
         {
           Object.keys(languages).map((code) => (
             <a
@@ -73,17 +73,17 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
       </div>
       <a
         href={localizePath(lang, "fes-te-soci")}
-        class="btn btn--accent header__cta">{t("header.cta")}</a
+        class="boton boton--acento cabecera__accion">{t("header.cta")}</a
       >
       <button
-        class="icon-btn menu-toggle"
+        class="boton-icono boton-menu"
         aria-expanded="false"
-        aria-controls="mobile-menu"
+        aria-controls="menu-movil"
         aria-label={t("header.openMenu")}
         data-open-label={t("header.openMenu")}
         data-close-label={t("header.closeMenu")}
       >
-        <span class="burger" aria-hidden="true">
+        <span class="hamburguesa" aria-hidden="true">
           <span></span>
           <span></span>
           <span></span>
@@ -92,22 +92,22 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
     </div>
   </div>
 
-  <div class="mobile-menu" id="mobile-menu" hidden>
+  <div class="menu-movil" id="menu-movil" hidden>
     <ul>
       {
         mainNav.map((item) => (
           <li>
-            <a href={localizePath(lang, item.path)} class="mobile-menu__link">
+            <a href={localizePath(lang, item.path)} class="menu-movil__enlace">
               {t(item.key)} <span aria-hidden="true">→</span>
             </a>
           </li>
         ))
       }
     </ul>
-    <a href={localizePath(lang, "fes-te-soci")} class="btn btn--accent"
+    <a href={localizePath(lang, "fes-te-soci")} class="boton boton--acento"
       >{t("header.cta")}</a
     >
-    <div class="mobile-menu__lang">
+    <div class="menu-movil__idiomas">
       {
         Object.entries(languages).map(([code, name]) => (
           <a
@@ -123,8 +123,8 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
 </header>
 
 <script>
-  const toggle = document.querySelector<HTMLButtonElement>(".menu-toggle");
-  const menu = document.getElementById("mobile-menu");
+  const toggle = document.querySelector<HTMLButtonElement>(".boton-menu");
+  const menu = document.getElementById("menu-movil");
 
   function setMenu(open: boolean) {
     if (!toggle || !menu) return;
@@ -134,7 +134,7 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
       "aria-label",
       (open ? toggle.dataset.closeLabel : toggle.dataset.openLabel) ?? ""
     );
-    menu.classList.toggle("is-open", open);
+    menu.classList.toggle("esta-abierto", open);
     menu.toggleAttribute("inert", !open);
     document.body.style.overflow = open ? "hidden" : "";
   }
@@ -157,16 +157,16 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
 <style lang="scss">
   @use "../styles/abstracts" as *;
 
-  .header {
+  .cabecera {
     position: sticky;
     top: 0;
     z-index: 100;
-    background: $paper;
-    border-bottom: 1px solid $linia;
+    background: $papel;
+    border-bottom: 1px solid $linea;
   }
 
-  .header__inner {
-    @include container;
+  .cabecera__contenedor {
+    @include contenedor;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -182,69 +182,69 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
     text-decoration: none;
     color: $tinta;
   }
-  .logo__seal {
+  .logo__sello {
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    border: 1.5px solid $verd-mar;
-    color: $verd-mar;
+    border: 1.5px solid $verde-mar;
+    color: $verde-mar;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 600;
   }
-  .logo__text {
+  .logo__texto {
     display: flex;
     flex-direction: column;
     line-height: 1.15;
   }
-  .logo__small {
-    font-family: $font-sans;
+  .logo__pequeno {
+    font-family: $fuente-sans;
     font-size: 0.6875rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: $tinta-suau;
+    color: $tinta-suave;
   }
-  .logo__name {
+  .logo__nombre {
     font-weight: 600;
     font-size: 1.125rem;
   }
 
   // Menú de escritorio: oculto en móvil
-  .nav {
+  .menu {
     display: none;
   }
-  .nav__list {
+  .menu__lista {
     display: flex;
     gap: 24px;
   }
-  .nav__link {
-    font-family: $font-sans;
+  .menu__enlace {
+    font-family: $fuente-sans;
     font-weight: 600;
     font-size: 0.9375rem;
     color: $tinta;
     text-decoration: none;
     &:hover,
     &[aria-current="page"] {
-      color: $verd-mar;
+      color: $verde-mar;
     }
   }
 
-  .header__actions {
+  .cabecera__acciones {
     display: flex;
     align-items: center;
     gap: 12px;
   }
-  .lang,
-  .header__cta {
+  .idiomas,
+  .cabecera__accion {
     display: none;
   }
-  .lang a {
-    font-family: $font-sans;
+  .idiomas a {
+    font-family: $fuente-sans;
     font-weight: 700;
     font-size: 0.8125rem;
     padding: 6px 8px;
-    color: $tinta-suau;
+    color: $tinta-suave;
     text-decoration: none;
     &[aria-current="true"] {
       color: $tinta;
@@ -253,22 +253,22 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
   }
 
   // Desde 1200 px: menú completo y sin hamburguesa
-  @include from("lg") {
-    .nav,
-    .lang {
+  @include desde("lg") {
+    .menu,
+    .idiomas {
       display: flex;
     }
-    .header__cta {
+    .cabecera__accion {
       display: inline-block;
     }
-    .menu-toggle {
+    .boton-menu {
       display: none;
     }
   }
 
   // Menú móvil
   // ===== Hamburguesa → cruz =====
-  .burger {
+  .hamburguesa {
     position: relative;
     width: 22px;
     height: 16px;
@@ -297,27 +297,27 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
     }
   }
 
-  .menu-toggle[aria-expanded="true"] .burger span {
+  .boton-menu[aria-expanded="true"] .hamburguesa span {
     // AL ABRIR: primero se juntan en el centro y luego giran
     transition:
       top 0.2s ease,
       opacity 0.1s ease,
       transform 0.2s ease 0.2s;
   }
-  .menu-toggle[aria-expanded="true"] .burger span:nth-child(1) {
+  .boton-menu[aria-expanded="true"] .hamburguesa span:nth-child(1) {
     top: 7px;
     transform: rotate(45deg);
   }
-  .menu-toggle[aria-expanded="true"] .burger span:nth-child(2) {
+  .boton-menu[aria-expanded="true"] .hamburguesa span:nth-child(2) {
     opacity: 0;
   }
-  .menu-toggle[aria-expanded="true"] .burger span:nth-child(3) {
+  .boton-menu[aria-expanded="true"] .hamburguesa span:nth-child(3) {
     top: 7px;
     transform: rotate(-45deg);
   }
 
   // ===== Menú móvil: fundido y deslizamiento =====
-  .mobile-menu {
+  .menu-movil {
     position: fixed;
     inset: 73px 0 0 0;
     display: flex;
@@ -325,8 +325,8 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
     gap: 20px;
     padding: 12px 20px 32px;
     overflow-y: auto;
-    background: $blau-mar;
-    color: $paper;
+    background: $azul-mar;
+    color: $papel;
 
     opacity: 0;
     visibility: hidden;
@@ -336,7 +336,7 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
       transform 0.3s ease,
       visibility 0s linear 0.3s; // se oculta cuando ya ha terminado el fundido
 
-    &.is-open {
+    &.esta-abierto {
       opacity: 1;
       visibility: visible;
       transform: none;
@@ -354,7 +354,7 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
         opacity 0.4s ease,
         transform 0.4s ease;
     }
-    &.is-open li {
+    &.esta-abierto li {
       opacity: 1;
       transform: none;
       transition-delay: calc(0.1s + var(--i) * 0.05s);
@@ -363,39 +363,39 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
 
   // Respeta a quien tiene desactivadas las animaciones en su sistema
   @media (prefers-reduced-motion: reduce) {
-    .burger span,
-    .mobile-menu,
-    .mobile-menu li {
+    .hamburguesa span,
+    .menu-movil,
+    .menu-movil li {
       transition: none !important;
     }
   }
-  .mobile-menu__link {
+  .menu-movil__enlace {
     display: flex;
     justify-content: space-between;
     padding: 18px 0;
-    border-bottom: 1px solid rgba($paper, 0.15);
-    color: $paper;
+    border-bottom: 1px solid rgba($papel, 0.15);
+    color: $papel;
     text-decoration: none;
     font-size: 1.625rem;
     font-weight: 600;
     span {
-      color: $daurat;
+      color: $dorado;
     }
   }
-  .mobile-menu__lang {
+  .menu-movil__idiomas {
     display: flex;
     gap: 8px;
-    font-family: $font-sans;
+    font-family: $fuente-sans;
     font-weight: 700;
     a {
       padding: 10px 12px;
-      border-radius: $radius;
+      border-radius: $radio;
       text-decoration: none;
-      color: $paper;
-      border: 1px solid rgba($paper, 0.35);
+      color: $papel;
+      border: 1px solid rgba($papel, 0.35);
       &[aria-current="true"] {
-        background: $paper;
-        color: $blau-mar;
+        background: $papel;
+        color: $azul-mar;
       }
     }
   }
