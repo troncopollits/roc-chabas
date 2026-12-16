@@ -18,3 +18,25 @@ export const revistesPortada = `
     }
   }
 `;
+
+export const arxiuPortada = `{
+  "documents": *[_type == "documentArxiu" && autorisacio == "si"]
+    | order(_createdAt desc)[0...4] {
+      _id,
+      titol,
+      "slug": slug.current,
+      any,
+      idioma,
+      "tipus": tipus->{ nomVa, nomEs },
+      "autor": autor->nom,
+      "portada": portada.asset->url,
+      "temes": temes[0...2]->{ nomVa, nomEs, "slug": slug.current }
+    },
+  "temes": *[_type == "etiqueta" && familia == "tema"] | order(nomVa asc) {
+    _id,
+    nomVa,
+    nomEs,
+    "slug": slug.current,
+    "total": count(*[_type == "documentArxiu" && autorisacio == "si" && references(^._id)])
+  }
+}`;

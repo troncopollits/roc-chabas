@@ -1,0 +1,330 @@
+---
+import { sanity } from "../../lib/sanity";
+import { arxiuPortada } from "../../lib/queries";
+import { home } from "../../i18n/home.js";
+import { localizePath } from "../../i18n/utils.js";
+
+interface Props {
+  lang: "va" | "es";
+}
+const { lang } = Astro.props;
+const c = home[lang].arxiu;
+
+const { documents, temes } = await sanity.fetch(arxiuPortada);
+
+// Nom en l'idioma de la pàgina, amb el valencià de reserva
+const nom = (etiqueta) => (lang === "es" && etiqueta?.nomEs) || etiqueta?.nomVa;
+
+// Només els temes que ja tenen algun document
+const temesAmbDocs = temes.filter((t) => t.total > 0);
+---
+
+<section class="archivo">
+  <div class="archivo__contenedor">
+    <header class="archivo__cabecera">
+      <div>
+        <span class="archivo__antetitulo">{c.eyebrow}</span>
+        <h2 class="archivo__titulo">{c.title}</h2>
+      </div>
+      <a class="archivo__enlace" href={localizePath(lang, "arxiu")}>{c.cta}</a>
+    </header>
+
+    <div class="archivo__rejilla">
+      {
+        documents.map((d) => (
+          <article class="documento">
+            <a
+              class="documento__portada"
+              href={localizePath(lang, `arxiu/${d.slug}`)}
+            >
+              {d.portada ? (
+                <img
+                  src={`${d.portada}?w=440&auto=format`}
+                  alt=""
+                  width="220"
+                  height="311"
+                  loading="lazy"
+                />
+              ) : (
+                <span class="documento__sin-portada">{d.titol}</span>
+              )}
+            </a>
+            <span class="documento__meta">
+              {[nom(d.tipus), d.any, c.idiomes[d.idioma]]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+            <h3 class="documento__titulo">
+              <a href={localizePath(lang, `arxiu/${d.slug}`)}>{d.titol}</a>
+            </h3>
+            {d.autor && <p class="documento__autor">{d.autor}</p>}
+            {d.temes?.length > 0 && (
+              <ul class="documento__temas">
+                {d.temes.map((t) => (
+                  <li>
+                    <a
+                      class="etiqueta"
+                      href={localizePath(lang, `tema/${t.slug}`)}
+                    >
+                      {nom(t)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))
+      }
+    </div>
+
+    {
+      temesAmbDocs.length > 0 && (
+        <div class="temas">
+          <div class="temas__intro">
+            <span class="temas__antetitulo">{c.temesEyebrow}</span>
+            <p class="temas__titulo">{c.temesTitle}</p>
+            <p class="temas__texto">
+              {c.temesText}{" "}
+              <a href={localizePath(lang, "personages")}>{c.persona}</a>,{" "}
+              <a href={localizePath(lang, "llocs")}>{c.lloc}</a>{" "}
+              {lang === "es" ? "o" : "o"}{" "}
+              <a href={localizePath(lang, "epoques")}>{c.epoca}</a>.
+            </p>
+          </div>
+          <ul class="temas__rejilla">
+            {temesAmbDocs.map((t) => (
+              <li>
+                <a
+                  class="temas__tema"
+                  href={localizePath(lang, `tema/${t.slug}`)}
+                >
+                  <span>{nom(t)}</span>
+                  <span class="temas__total">{t.total}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style lang="scss">
+  @use "../../styles/abstracts" as *;
+
+  .archivo {
+    padding-block: 56px;
+    @include desde("md") {
+      padding-block: 96px;
+    }
+  }
+  .archivo__contenedor {
+    @include contenedor;
+  }
+
+  // ===== Cabecera =====
+  .archivo__cabecera {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 32px;
+    @include desde("md") {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 44px;
+    }
+  }
+  .archivo__antetitulo {
+    @include antetitulo;
+    display: block;
+    margin-bottom: 14px;
+  }
+  .archivo__enlace {
+    font-family: $fuente-sans;
+    font-weight: 700;
+    color: $azul-mar;
+    text-decoration: none;
+    border-bottom: 1.5px solid $dorado;
+    padding-bottom: 2px;
+    align-self: flex-start;
+    @include desde("md") {
+      align-self: auto;
+    }
+  }
+
+  // ===== Documentos =====
+  .archivo__rejilla {
+    display: grid;
+    gap: 40px 24px;
+    @include desde("sm") {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    @include desde("lg") {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 28px;
+    }
+  }
+  .documento {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .documento__portada {
+    display: block;
+    height: 250px;
+    padding: 22px 30px 0;
+    overflow: hidden;
+    background: $niebla;
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      box-shadow:
+        0 1px 2px rgba($tinta, 0.08),
+        0 12px 28px rgba($tinta, 0.14);
+      transition: transform 0.3s ease;
+    }
+    &:hover img {
+      transform: translateY(-4px);
+    }
+  }
+  .documento__sin-portada {
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
+    padding: 20px;
+    background: #fff;
+    border-top: 4px solid $verde-mar;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: $tinta;
+    box-shadow: 0 12px 28px rgba($tinta, 0.14);
+  }
+  .documento__meta {
+    font-family: $fuente-sans;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $verde-mar;
+  }
+  .documento__titulo {
+    font-size: 1.3125rem;
+    line-height: 1.25;
+
+    a {
+      color: $tinta;
+      text-decoration: none;
+      &:hover {
+        text-decoration: underline;
+        text-decoration-color: $dorado;
+      }
+    }
+  }
+  .documento__autor {
+    font-family: $fuente-sans;
+    font-size: 0.875rem;
+    color: $tinta-suave;
+  }
+  .documento__temas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .etiqueta {
+    display: inline-block;
+    font-family: $fuente-sans;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: $azul-mar;
+    background: #fff;
+    border: 1px solid $linea-fuerte;
+    border-radius: 999px;
+    padding: 4px 10px;
+    text-decoration: none;
+    &:hover {
+      border-color: $azul-mar;
+    }
+  }
+
+  // ===== Temas =====
+  .temas {
+    display: grid;
+    gap: 28px;
+    margin-top: 56px;
+    padding: 32px 24px;
+    background: $azul-mar;
+    color: $papel;
+
+    @include desde("md") {
+      grid-template-columns: 280px 1fr;
+      gap: 40px;
+      margin-top: 72px;
+      padding: 44px 48px;
+    }
+  }
+  .temas__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .temas__antetitulo {
+    @include antetitulo;
+    color: $dorado;
+  }
+  .temas__titulo {
+    font-size: 1.5rem;
+    line-height: 1.3;
+    font-weight: 600;
+  }
+  .temas__texto {
+    font-family: $fuente-sans;
+    font-size: 0.875rem;
+    color: $linea-fuerte;
+
+    a {
+      color: #fff;
+      font-weight: 700;
+    }
+  }
+  .temas__rejilla {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: rgba($papel, 0.18);
+    border: 1px solid rgba($papel, 0.18);
+
+    @include desde("md") {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    @include desde("lg") {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .temas__tema {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    height: 100%;
+    padding: 16px 18px;
+    background: $azul-mar;
+    color: #fff;
+    font-family: $fuente-sans;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      background: $verde-mar;
+    }
+  }
+  .temas__total {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: $linea-fuerte;
+  }
+</style>
