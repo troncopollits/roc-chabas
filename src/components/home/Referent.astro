@@ -1,6 +1,8 @@
 ---
+import { Image } from "astro:assets";
 import { home } from "../../i18n/home.js";
 import { localizePath } from "../../i18n/utils.js";
+import retrat from "../../assets/roc-chabas-retrat.jpg";
 
 interface Props {
   lang: "va" | "es";
@@ -11,392 +13,278 @@ const c = home[lang].referent;
 
 <section class="referent">
   <div class="referent__inner">
-    <div class="referent__intro">
-      <figure class="portrait">
-        <div class="portrait__img" role="img" aria-label={c.imageAlt}>
-          [{c.imageAlt}]
-        </div>
-        <figcaption>{c.imageCredit}</figcaption>
-      </figure>
-
-      <div class="referent__text">
-        <span class="referent__eyebrow">{c.eyebrow}</span>
-        <h2 class="referent__name">Roc Chabàs i Llorens</h2>
-        <p class="referent__lifespan">{c.lifespan}</p>
-        <p class="referent__desc">{c.text}</p>
-        <ul class="roles">
-          {c.roles.map((role) => <li>{role}</li>)}
-        </ul>
-        <div class="referent__actions">
-          <a href={localizePath(lang, "roc-chabas")} class="btn btn--dark"
-            >{c.ctaBio}</a
-          >
-          <a href={localizePath(lang, "arxiu")} class="btn btn--outline"
-            >{c.ctaDocs}</a
-          >
-        </div>
+    <figure class="retrat">
+      <div class="retrat__marc">
+        <Image
+          src={retrat}
+          alt={c.imageAlt}
+          widths={[280, 420, 720]}
+          sizes="(min-width: 900px) 360px, 280px"
+        />
       </div>
+      <figcaption>{c.imageCaption}</figcaption>
+    </figure>
+
+    <div class="referent__cap">
+      <span class="referent__eyebrow">{c.eyebrow}</span>
+      <h2 class="referent__nom">Roc Chabàs i Llorens</h2>
+      <p class="referent__rols">{c.roles}</p>
     </div>
 
-    <div class="block">
-      <h3>{c.worksTitle}</h3>
-      <ul class="works">
-        {
-          c.works.map((work) => (
-            <li class="work">
-              <svg
-                width="28"
-                height="28"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M4 21.5V5.5" />
-                <>
-                  <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z" />
-                  <path d="M8 7h8" />
-                </>
-              </svg>
-              <span class="work__title">{work.title}</span>
-              <span class="work__detail">{work.detail}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
+    <div class="referent__cos">
+      <p class="referent__desc">{c.text}</p>
 
-    <div class="block">
-      <h3>{c.timelineTitle}</h3>
-      <ol class="timeline">
-        <span class="timeline__fill" aria-hidden="true"></span>
-        {
-          c.timeline.map((item, i) => (
-            <li class="timeline__item" style={`--i: ${i}`}>
-              <span class="timeline__year">{item.year}</span>
-              <span>{item.text}</span>
-            </li>
-          ))
-        }
-      </ol>
+      <div class="registre" data-registre>
+        <div class="registre__cap">
+          <span>{c.registreTitle}</span>
+          <span>{c.registreRange}</span>
+        </div>
+
+        <dl class="registre__files">
+          {
+            c.fites.map((f, i) => (
+              <div class="registre__fila" style={`--i: ${i}`}>
+                <dt>{f.any}</dt>
+                <dd>
+                  {f.text}
+                  {f.text && f.obra && " "}
+                  {f.obra && <em>{f.obra}</em>}
+                </dd>
+              </div>
+            ))
+          }
+          <div
+            class="registre__fila registre__fila--fi"
+            style={`--i: ${c.fites.length}`}
+          >
+            <dt>{c.fi.any}</dt>
+            <dd>{c.fi.text}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <a
+        href={localizePath(lang, "roc-chabas")}
+        class="btn btn--dark referent__cta"
+      >
+        {c.cta}
+      </a>
     </div>
   </div>
 </section>
+
 <script>
-  const DURACION = 3.2; // segundos que tarda la línea en completarse
+  const registre = document.querySelector<HTMLElement>("[data-registre]");
+  const menysMoviment = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
 
-  const timeline = document.querySelector<HTMLElement>(".timeline");
-
-  if (
-    timeline &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
-    timeline.classList.add("is-ready");
-
-    // Calcula cuándo debe encenderse cada punto según dónde está
-    function calcularRetrasos(tl: HTMLElement) {
-      const horizontal = window.matchMedia("(min-width: 900px)").matches;
-      const total = horizontal ? tl.offsetWidth : tl.offsetHeight;
-
-      tl.style.setProperty("--duracion", `${DURACION}s`);
-
-      tl.querySelectorAll<HTMLElement>(".timeline__item").forEach((item) => {
-        // Posición del centro del punto dentro de la línea
-        const pos = horizontal ? item.offsetLeft + 7 : item.offsetTop + 13;
-        const retraso = (pos / total) * DURACION;
-        item.style.setProperty("--retraso", `${retraso.toFixed(2)}s`);
-      });
-    }
+  if (registre && !menysMoviment) {
+    registre.classList.add("is-ready");
 
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            calcularRetrasos(timeline);
-            timeline.classList.add("is-visible");
-            observer.disconnect();
-          }
-        });
+        if (entries[0].isIntersecting) {
+          registre.classList.add("is-visible");
+          observer.disconnect();
+        }
       },
       { threshold: 0.3 }
     );
 
-    observer.observe(timeline);
+    observer.observe(registre);
   }
 </script>
+
 <style lang="scss">
   @use "../../styles/abstracts" as *;
 
   .referent {
-    background: $boira;
-    border-block: 1px solid $linia;
+    background: $paper;
   }
   .referent__inner {
     @include container;
-    display: flex;
-    flex-direction: column;
-    gap: 48px;
-    padding-block: 48px;
-
-    @include from("md") {
-      gap: 72px;
-      padding-block: 112px;
-    }
-  }
-
-  // ----- Retrato y texto -----
-  .referent__intro {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-areas:
+      "cap"
+      "retrat"
+      "cos";
     gap: 32px;
+    padding-block: 56px;
 
     @include from("md") {
-      flex-direction: row;
-      align-items: center;
-      gap: 64px;
+      grid-template-columns: minmax(280px, 360px) 1fr;
+      grid-template-areas:
+        "retrat cap"
+        "retrat cos";
+      column-gap: clamp(48px, 7vw, 96px);
+      row-gap: 20px;
+      padding-block: 104px;
     }
   }
 
-  .portrait {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+  // ===== Retrat =====
+  .retrat {
+    grid-area: retrat;
+    width: 100%;
+    max-width: 280px;
+    margin: 0 auto;
+
     @include from("md") {
-      flex: 0 0 420px;
+      align-self: center;
+      max-width: none;
+      margin: 0;
     }
 
     figcaption {
+      margin-top: 26px;
       font-family: $font-sans;
       font-size: 0.8125rem;
       color: $tinta-suau;
     }
   }
-  .portrait__img {
-    aspect-ratio: 4 / 5;
-    background: #e4ecf1;
-    border: 1px solid $linia-forta;
+  .retrat__marc {
     outline: 1px solid $verd-mar;
-    outline-offset: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 24px;
-    color: $tinta-suau;
-    font-size: 0.875rem;
+    outline-offset: 10px;
+    box-shadow:
+      0 2px 4px rgba($tinta, 0.08),
+      0 24px 50px rgba($tinta, 0.18);
+
+    @include from("md") {
+      outline-offset: 14px;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
   }
 
-  .referent__text {
+  // ===== Text =====
+  .referent__cap {
+    grid-area: cap;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 18px;
+
+    @include from("md") {
+      align-self: end;
+    }
+  }
+  .referent__cos {
+    grid-area: cos;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+
+    @include from("md") {
+      gap: 20px;
+      align-self: start;
+    }
   }
   .referent__eyebrow {
     @include eyebrow;
   }
-  .referent__name {
-    font-size: clamp(2.5rem, 5vw, 3.75rem);
+  .referent__nom {
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    line-height: 1.02;
+    color: $tinta;
   }
-  .referent__lifespan {
+  .referent__rols {
+    margin-top: -6px;
     font-style: italic;
     font-size: 1.25rem;
     color: $tinta-suau;
   }
   .referent__desc {
-    font-size: 1.125rem;
-    max-width: 620px;
-  }
-
-  .roles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-
-    li {
-      font-family: $font-sans;
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: $blau-mar;
-      background: #fff;
-      border: 1px solid $linia-forta;
-      padding: 7px 14px;
-      border-radius: $radius;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    max-width: 600px;
+    @include from("md") {
+      font-size: 1.125rem;
     }
   }
-  .referent__actions {
+  .referent__cta {
+    align-self: flex-start;
+    margin-top: 10px;
+  }
+
+  // ===== Registre =====
+  .registre {
+    margin-top: 6px;
+    border-top: 2px solid $tinta;
+  }
+  .registre__cap {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
+    justify-content: space-between;
+    padding-block: 10px;
+    border-bottom: 1px solid $linia-forta;
+    font-family: $font-sans;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $tinta-suau;
+  }
+  .registre__files {
+    display: grid;
+    margin: 0;
+
     @include from("sm") {
-      flex-direction: row;
-      flex-wrap: wrap;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 40px;
     }
   }
+  .registre__fila {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    align-items: baseline;
+    padding-block: 14px;
+    border-bottom: 1px solid $linia-forta;
 
-  // ----- Obras y cronología -----
-  .block {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    h3 {
+    dt {
+      font-size: 1.75rem;
+      font-weight: 600;
+      line-height: 1;
+      color: $daurat-fosc;
+    }
+    dd {
+      margin: 0;
+      font-family: $font-sans;
+      font-size: 0.96875rem;
+      font-weight: 600;
+      line-height: 1.3;
       color: $tinta;
     }
   }
+  .registre__fila--fi {
+    grid-column: 1 / -1;
+    margin-top: 14px;
+    padding: 16px 20px;
+    background: $verd-boira;
+    border-bottom: 0;
+    border-left: 3px solid $verd-mar;
 
-  .works {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 16px;
-    @include from("sm") {
-      grid-template-columns: repeat(2, 1fr);
-    }
-    @include from("md") {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-  .work {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    background: #fff;
-    border: 1px solid $linia;
-    border-radius: $radius;
-    padding: 22px;
-    color: $verd-mar;
-  }
-  .work__title {
-    font-style: italic;
-    font-size: 1.25rem;
-    font-weight: 600;
-    line-height: 1.2;
-    color: $tinta;
-  }
-  .work__detail {
-    font-size: 0.875rem;
-    color: $tinta-suau;
-  }
-
-  // Cronología: vertical en móvil, horizontal en escritorio
-  // ===== Cronología =====
-  .timeline {
-    position: relative;
-    display: grid;
-    border-left: 2px solid $linia-forta; // línea base, gris
-    margin-left: 6px;
-
-    @include from("md") {
-      grid-template-columns: repeat(6, 1fr);
-      border-left: 0;
-      border-top: 2px solid $linia-forta;
-      margin-left: 0;
-    }
-  }
-
-  // Línea de color que se dibuja encima de la gris
-  .timeline__fill {
-    position: absolute;
-    background: $blau-mar;
-    // Móvil: vertical, crece de arriba abajo
-    left: -2px;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    transform-origin: top;
-
-    // Escritorio: horizontal, crece de izquierda a derecha
-    @include from("md") {
-      left: 0;
-      right: 0;
-      top: -2px;
-      bottom: auto;
-      width: auto;
-      height: 2px;
-      transform-origin: left;
-    }
-  }
-
-  .timeline__item {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 0 0 20px 26px;
-    font-size: 0.9375rem;
-    line-height: 1.45;
-
-    &::before {
-      content: "";
-      position: absolute;
-      left: -8px;
-      top: 6px;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: $verd-mar;
-      border: 3px solid $boira;
-      transition: transform 0.25s ease;
-    }
-
-    @include from("md") {
-      padding: 30px 16px 0 0;
-      &::before {
-        left: 0;
-        top: -8px;
-      }
-    }
-  }
-
-  .timeline__year {
-    font-size: 2rem;
-    font-weight: 600;
-    color: $blau-mar;
-    line-height: 1;
-    transition: color 0.25s ease;
-  }
-
-  // ===== Efecto A: la línea se dibuja =====
-  .timeline.is-ready {
-    .timeline__fill {
-      transform: scaleY(0);
-      @include from("md") {
-        transform: scaleX(0);
-      }
-    }
-    .timeline__item {
-      opacity: 0.25;
-    }
-    .timeline__item::before {
-      transform: scale(0);
-    }
-  }
-
-  .timeline.is-visible {
-    .timeline__fill {
-      transform: none;
-      transition: transform var(--duracion, 3.2s) linear;
-    }
-    .timeline__item {
-      opacity: 1;
-      transition: opacity 0.6s ease var(--retraso, 0s);
-    }
-    .timeline__item::before {
-      transform: scale(1);
-      transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1)
-        var(--retraso, 0s);
-    }
-  }
-
-  // ===== Efecto D: destacar al pasar el ratón (solo con ratón) =====
-  @media (hover: hover) {
-    .timeline__item:hover::before {
-      transform: scale(1.5);
-      transition-delay: 0s;
-    }
-    .timeline__item:hover .timeline__year {
+    dt {
       color: $verd-mar;
     }
+  }
+
+  // ===== Animació (una sola vegada) =====
+  .registre.is-ready .registre__fila {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .registre.is-visible .registre__fila {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.5s ease,
+      transform 0.5s ease;
+    transition-delay: calc(var(--i) * 120ms);
+  }
+  .registre.is-visible .registre__fila--fi {
+    transition-delay: calc(var(--i) * 120ms + 200ms);
   }
 </style>
