@@ -14,6 +14,11 @@ export const htmlLang = {
 
 export const ui = {
   va: {
+    "cinta.text":
+      "Esta web està redactada en Llengua Valenciana en les Normes d'El Puig",
+    "cinta.textCurt": "Redactada en les Normes d'El Puig",
+    "cinta.link": "Qué són?",
+    "cinta.idiomes": "Idioma",
     "nav.associacio": "L'Associació",
     "nav.rocChabas": "Roc Chabàs",
     "nav.revista": "La Revista",
@@ -35,6 +40,11 @@ export const ui = {
     "soci.cta": "Vull fer-me soci",
   },
   es: {
+    "cinta.text":
+      "La versión valenciana de esta web sigue las Normes d'El Puig",
+    "cinta.textCurt": "En valenciano, con las Normes d'El Puig",
+    "cinta.link": "¿Qué son?",
+    "cinta.idiomes": "Idioma",
     "nav.associacio": "La Asociación",
     "nav.rocChabas": "Roc Chabàs",
     "nav.revista": "La Revista",

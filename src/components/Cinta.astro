@@ -1,0 +1,126 @@
+---
+import { languages } from "../i18n/ui.js";
+import {
+  useTranslations,
+  localizePath,
+  getPathWithoutLang,
+} from "../i18n/utils.js";
+
+interface Props {
+  lang: "va" | "es";
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const currentPath = getPathWithoutLang(Astro.url.pathname);
+---
+
+<div class="cinta">
+  <div class="cinta__inner">
+    <p class="cinta__text">
+      <span class="cinta__estrela" aria-hidden="true">✦</span>
+      <span class="cinta__llarg">{t("cinta.text")}</span>
+      <span class="cinta__curt">{t("cinta.textCurt")}</span>
+      <span aria-hidden="true"> ·</span>
+      <a href={localizePath(lang, "normes-del-puig")}>{t("cinta.link")}</a>
+    </p>
+
+    <nav class="cinta__idiomes" aria-label={t("cinta.idiomes")}>
+      {
+        Object.entries(languages).map(([code, name]) => (
+          <a
+            href={localizePath(code, currentPath)}
+            title={name}
+            aria-current={code === lang ? "page" : undefined}
+          >
+            {code.toUpperCase()}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</div>
+
+<style lang="scss">
+  @use "../styles/abstracts" as *;
+
+  .cinta {
+    background: $blau-mar;
+    color: #e2e9ee;
+    font-family: $font-sans;
+    font-size: 0.8125rem;
+  }
+  .cinta__inner {
+    @include container;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 38px;
+    padding-block: 6px;
+  }
+
+  // ===== Text =====
+  .cinta__text {
+    line-height: 1.35;
+
+    a {
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 1px solid $daurat;
+
+      &:hover {
+        border-bottom-width: 2px;
+      }
+      &:focus-visible {
+        outline: 2px solid $daurat;
+        outline-offset: 3px;
+      }
+    }
+  }
+  .cinta__estrela {
+    color: $daurat;
+    margin-right: 6px;
+  }
+
+  // Mòbil: text curt · Des de 900 px: text llarg
+  .cinta__llarg {
+    display: none;
+  }
+  @include from("md") {
+    .cinta__llarg {
+      display: inline;
+    }
+    .cinta__curt {
+      display: none;
+    }
+  }
+
+  // ===== Idiomes =====
+  .cinta__idiomes {
+    display: flex;
+    flex-shrink: 0;
+
+    a {
+      padding: 6px 8px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: rgba(#fff, 0.65);
+      text-decoration: none;
+
+      &:hover {
+        color: #fff;
+      }
+      &[aria-current="page"] {
+        color: #fff;
+      }
+      &:focus-visible {
+        outline: 2px solid $daurat;
+        outline-offset: 1px;
+      }
+    }
+    a + a {
+      border-left: 1px solid rgba(#fff, 0.35);
+    }
+  }
+</style>
