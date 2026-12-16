@@ -21,7 +21,7 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
       <span class="cinta__largo">{t("cinta.text")}</span>
       <span class="cinta__corto">{t("cinta.textCurt")}</span>
       <span aria-hidden="true"> ·</span>
-      <a href={localizePath(lang, "normes-del-puig")}>{t("cinta.link")}</a>
+      <a href={localizePath(lang, "normes-del-puig")}> {t("cinta.link")}</a>
     </p>
 
     <nav class="cinta__idiomas" aria-label={t("cinta.idiomes")}>

@@ -59,18 +59,6 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
           ></path></svg
         >
       </a>
-      <div class="idiomas">
-        {
-          Object.keys(languages).map((code) => (
-            <a
-              href={localizePath(code, currentPath)}
-              aria-current={code === lang ? "true" : undefined}
-            >
-              {code.toUpperCase()}
-            </a>
-          ))
-        }
-      </div>
       <a
         href={localizePath(lang, "fes-te-soci")}
         class="boton boton--acento cabecera__accion">{t("header.cta")}</a
@@ -96,7 +84,7 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
     <ul>
       {
         mainNav.map((item) => (
-          <li>
+          <li style={`--i: ${item}`}>
             <a href={localizePath(lang, item.path)} class="menu-movil__enlace">
               {t(item.key)} <span aria-hidden="true">→</span>
             </a>
@@ -125,9 +113,18 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
 <script>
   const toggle = document.querySelector<HTMLButtonElement>(".boton-menu");
   const menu = document.getElementById("menu-movil");
+  const cabecera = document.querySelector<HTMLElement>(".cabecera");
+
+  // Coloca el menú justo debajo de la cabecera, esté donde esté
+  function colocarMenu() {
+    if (!cabecera || !menu) return;
+    const fin = cabecera.getBoundingClientRect().bottom;
+    menu.style.setProperty("--tope-menu", `${fin}px`);
+  }
 
   function setMenu(open: boolean) {
     if (!toggle || !menu) return;
+    if (open) colocarMenu();
 
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute(
@@ -151,6 +148,10 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
     menu
       .querySelectorAll("a")
       .forEach((link) => link.addEventListener("click", () => setMenu(false)));
+
+    window.addEventListener("resize", () => {
+      if (menu.classList.contains("esta-abierto")) colocarMenu();
+    });
   }
 </script>
 
@@ -235,27 +236,13 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
     align-items: center;
     gap: 12px;
   }
-  .idiomas,
   .cabecera__accion {
     display: none;
-  }
-  .idiomas a {
-    font-family: $fuente-sans;
-    font-weight: 700;
-    font-size: 0.8125rem;
-    padding: 6px 8px;
-    color: $tinta-suave;
-    text-decoration: none;
-    &[aria-current="true"] {
-      color: $tinta;
-      text-decoration: underline;
-    }
   }
 
   // Desde 1200 px: menú completo y sin hamburguesa
   @include desde("lg") {
-    .menu,
-    .idiomas {
+    .menu {
       display: flex;
     }
     .cabecera__accion {
@@ -319,7 +306,7 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
   // ===== Menú móvil: fundido y deslizamiento =====
   .menu-movil {
     position: fixed;
-    inset: 73px 0 0 0;
+    inset: var(--tope-menu, 73px) 0 0 0;
     display: flex;
     flex-direction: column;
     gap: 20px;
