@@ -1,0 +1,187 @@
+---
+import { home } from "../../i18n/home.js";
+import { localizePath } from "../../i18n/utils.js";
+
+interface Props {
+  lang: "va" | "es";
+}
+const { lang } = Astro.props;
+const c = home[lang].participa;
+
+// Las dos tarjetas llevan a la misma página con la opción ya marcada
+const participa = localizePath(lang, "participa");
+---
+
+<section class="participa">
+  <div class="participa__contenedor">
+    <header class="participa__cabecera">
+      <span class="participa__antetitulo">{c.eyebrow}</span>
+      <h2 class="participa__titulo">{c.title}</h2>
+      <p class="participa__texto">{c.text}</p>
+    </header>
+
+    <div class="participa__rejilla">
+      <article class="opcion">
+        <span class="opcion__etiqueta">{c.soci.etiqueta}</span>
+        <h3 class="opcion__titulo">{c.soci.titol}</h3>
+        <p class="opcion__texto">{c.soci.text}</p>
+        <ul class="opcion__lista">
+          {c.soci.punts.map((p) => <li>{p}</li>)}
+        </ul>
+        <a
+          class="boton boton--acento opcion__boton"
+          href={`${participa}?opcio=soci`}
+        >
+          {c.soci.cta}
+        </a>
+      </article>
+
+      <article class="opcion opcion--pergamino">
+        <span class="opcion__etiqueta">{c.colabora.etiqueta}</span>
+        <h3 class="opcion__titulo">{c.colabora.titol}</h3>
+        <p class="opcion__texto">{c.colabora.text}</p>
+        <ul class="opcion__lista">
+          {c.colabora.punts.map((p) => <li>{p}</li>)}
+        </ul>
+        <p class="opcion__nota">{c.colabora.nota}</p>
+        <a
+          class="boton boton--contorno opcion__boton"
+          href={`${participa}?opcio=colabora`}
+        >
+          {c.colabora.cta}
+        </a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style lang="scss">
+  @use "../../styles/abstracts" as *;
+
+  .participa {
+    background: $verde-mar;
+    color: #fff;
+  }
+  .participa__contenedor {
+    @include contenedor;
+    padding-block: 56px 60px;
+
+    @include desde("md") {
+      padding-block: 72px 76px;
+    }
+  }
+
+  // ===== Cabecera =====
+  .participa__cabecera {
+    max-width: 760px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 32px;
+
+    @include desde("md") {
+      margin-bottom: 40px;
+    }
+  }
+  .participa__antetitulo {
+    @include antetitulo;
+    color: $dorado;
+  }
+  .participa__titulo {
+    margin: 0;
+    color: #fff;
+    font-size: 1.875rem;
+    line-height: 1.1;
+
+    @include desde("md") {
+      font-size: 2.5rem;
+    }
+  }
+  .participa__texto {
+    margin: 0;
+    font-family: $fuente-sans;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: rgba(#fff, 0.85);
+  }
+
+  // ===== Las dos tarjetas =====
+  .participa__rejilla {
+    display: grid;
+    grid-auto-rows: 1fr; // siempre la misma altura, también apiladas en móvil
+    gap: 20px;
+
+    @include desde("md") {
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+  }
+
+  .opcion {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 28px 24px;
+    background: $papel;
+    color: $tinta;
+
+    @include desde("md") {
+      padding: 34px 36px;
+    }
+
+    &--pergamino {
+      background: $pergamino;
+      border: 1px solid $pergamino-fuerte;
+    }
+  }
+  .opcion__etiqueta {
+    font-family: $fuente-sans;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $verde-mar;
+
+    .opcion--pergamino & {
+      color: $sepia;
+    }
+  }
+  .opcion__titulo {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: $tinta;
+
+    @include desde("md") {
+      font-size: 1.75rem;
+    }
+  }
+  .opcion__texto,
+  .opcion__lista {
+    margin: 0;
+    font-family: $fuente-sans;
+    color: $tinta-suave;
+  }
+  .opcion__texto {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .opcion__lista {
+    list-style: disc; // el reset quita las viñetas
+    padding-left: 18px;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
+  .opcion__nota {
+    margin: 0;
+    font-family: $fuente-sans;
+    font-size: 0.875rem;
+    font-style: italic;
+    color: $sepia;
+  }
+  // El botón siempre abajo, aunque una tarjeta tenga más texto
+  .opcion__boton {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+</style>

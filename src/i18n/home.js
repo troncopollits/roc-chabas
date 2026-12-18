@@ -84,10 +84,68 @@ export const home = {
         { titol: "Cultura", text: "Actes i conferències" },
       ],
     },
-    docs: {
-      eyebrow: "Arxiu",
-      title: "Últims documents",
-      all: "Vore tot l'arxiu",
+    deniaAntiga: {
+      eyebrow: "Dénia antiga",
+      title: "La Dénia d'abans",
+      text: "Carrers, oficis, festes i personages de la ciutat, contats en documents i fotografies d'época.",
+      cta: "Entra a Dénia antiga",
+      imatgeAlt:
+        "Postal antiga de l'explanada del port de Dénia amb el castell al fons",
+      font: "Explanada del port · Fotografia: Arxiu Municipal de Dénia",
+      targetes: [
+        {
+          imatge: "mongo",
+          tipus: "Lloc",
+          titol: "L'etimologia del Mongó",
+          ruta: "llocs/mongo",
+        },
+        {
+          imatge: "baixLaMar",
+          tipus: "Lloc",
+          titol: "El barri de Baix la Mar",
+          ruta: "llocs/baix-la-mar",
+        },
+        {
+          imatge: "parePere",
+          tipus: "Persona",
+          titol: "El Pare Pere",
+          ruta: "personages/pare-pere",
+        },
+      ],
+      coleccio: {
+        tipus: "Colecció · 15 documents",
+        titol: "Coses i costums del Racó de Dénia",
+        cta: "Vore la colecció",
+        ruta: "coleccions/coses-i-costums",
+      },
+    },
+    participa: {
+      eyebrow: "Participa",
+      title: "La memòria valenciana necessita més mans",
+      text: "Pots ajudar-nos de dos maneres. Les dos sumen.",
+      soci: {
+        etiqueta: "40 € a l'any",
+        titol: "Fes-te soci",
+        text: "Recolza la defensa de la llengua i la digitalisació de l'arxiu.",
+        punts: [
+          "Reps la revista impresa",
+          "Accés a xarrades exclusives",
+          "Veu i vot en l'assemblea",
+        ],
+        cta: "Vull fer-me soci",
+      },
+      colabora: {
+        etiqueta: "Sense compromís",
+        titol: "Colabora",
+        text: "Ajuda'ns a fer créixer l'arxiu i les revistes.",
+        punts: [
+          "Escriu articles per a les revistes",
+          "Digitalisa i transcriu documents",
+          "Aporta fotografies i papers antics",
+        ],
+        nota: "No és obligatori escriure en les Normes d'El Puig.",
+        cta: "Vull colaborar",
+      },
     },
     activitats: {
       next: "Pròxima activitat",
@@ -169,7 +227,7 @@ export const home = {
     associacio: {
       eyebrow: "La Asociación",
       title: "Desde 2018, en Dénia",
-      text: "Continuamos la labor de Roque Chabás: rescatar, estudiar y compartir la história valenciana",
+      text: "Continuamos la labor de Roque Chabás: rescatar, estudiar y compartir la historia valenciana",
       cta: "Quiénes somos",
       logoAlt: "Logotipo de la Associació Cultural Roc Chabàs",
       pilars: [
@@ -178,10 +236,68 @@ export const home = {
         { titol: "Cultura", text: "Actos y conferencias" },
       ],
     },
-    docs: {
-      eyebrow: "Archivo",
-      title: "Últimos documentos",
-      all: "Ver todo el archivo",
+    deniaAntiga: {
+      eyebrow: "Dénia antigua",
+      title: "La Dénia de antes",
+      text: "Calles, oficios, fiestas y personajes de la ciudad, contados en documentos y fotografías de época.",
+      cta: "Entra en Dénia antigua",
+      imatgeAlt:
+        "Postal antigua de la explanada del puerto de Dénia con el castillo al fondo",
+      font: "Explanada del puerto · Fotografía: Archivo Municipal de Dénia",
+      targetes: [
+        {
+          imatge: "mongo",
+          tipus: "Lugar",
+          titol: "La etimología del Montgó",
+          ruta: "llocs/mongo",
+        },
+        {
+          imatge: "baixLaMar",
+          tipus: "Lugar",
+          titol: "El barrio de Baix la Mar",
+          ruta: "llocs/baix-la-mar",
+        },
+        {
+          imatge: "parePere",
+          tipus: "Persona",
+          titol: "El Padre Pedro",
+          ruta: "personages/pare-pere",
+        },
+      ],
+      coleccio: {
+        tipus: "Colección · 15 documentos",
+        titol: "Coses i costums del Racó de Dénia",
+        cta: "Ver la colección",
+        ruta: "coleccions/coses-i-costums",
+      },
+    },
+    participa: {
+      eyebrow: "Participa",
+      title: "La memoria valenciana necesita más manos",
+      text: "Puedes ayudarnos de dos maneras. Las dos suman.",
+      soci: {
+        etiqueta: "40 € al año",
+        titol: "Hazte socio",
+        text: "Apoya la defensa de la lengua y la digitalización del archivo.",
+        punts: [
+          "Recibes la revista impresa",
+          "Acceso a charlas exclusivas",
+          "Voz y voto en la asamblea",
+        ],
+        cta: "Quiero hacerme socio",
+      },
+      colabora: {
+        etiqueta: "Sin compromiso",
+        titol: "Colabora",
+        text: "Ayúdanos a hacer crecer el archivo y las revistas.",
+        punts: [
+          "Escribe artículos para las revistas",
+          "Digitaliza y transcribe documentos",
+          "Aporta fotografías y papeles antiguos",
+        ],
+        nota: "No es obligatorio escribir en las Normes d'El Puig.",
+        cta: "Quiero colaborar",
+      },
     },
     activitats: {
       next: "Próxima actividad",

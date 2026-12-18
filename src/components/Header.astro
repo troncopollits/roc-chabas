@@ -60,7 +60,7 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
         >
       </a>
       <a
-        href={localizePath(lang, "fes-te-soci")}
+        href={`${localizePath(lang, "participa")}?opcio=soci`}
         class="boton boton--acento cabecera__accion">{t("header.cta")}</a
       >
       <button
@@ -92,8 +92,9 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
         ))
       }
     </ul>
-    <a href={localizePath(lang, "fes-te-soci")} class="boton boton--acento"
-      >{t("header.cta")}</a
+    <a
+      href={`${localizePath(lang, "participa")}?opcio=soci`}
+      class="boton boton--acento">{t("header.cta")}</a
     >
     <div class="menu-movil__idiomas">
       {

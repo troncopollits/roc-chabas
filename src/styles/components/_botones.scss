@@ -31,11 +31,22 @@
     color: $papel;
   }
 
+  &--claro {
+    background: $papel;
+    color: $azul-mar;
+  }
+
+  &--claro:hover {
+    background: #fff;
+    color: $azul-mar;
+  }
+
   &--contorno {
     border-color: $tinta;
     color: $tinta;
     background: transparent;
   }
+
   &--contorno:hover {
     background: $tinta;
     color: $papel;
