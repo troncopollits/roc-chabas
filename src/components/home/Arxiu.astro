@@ -87,7 +87,7 @@ const temesAmbDocs = temes.filter((t) => t.total > 0);
               {c.temesText}{" "}
               <a href={localizePath(lang, "personages")}>{c.persona}</a>,{" "}
               <a href={localizePath(lang, "llocs")}>{c.lloc}</a>{" "}
-              {lang === "es" ? "o" : "o"}{" "}
+              <a href={localizePath(lang, "llocs")}>{c.lloc}</a> o{" "}
               <a href={localizePath(lang, "epoques")}>{c.epoca}</a>.
             </p>
           </div>

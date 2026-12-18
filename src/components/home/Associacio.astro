@@ -1,0 +1,175 @@
+---
+import { Image } from "astro:assets";
+import { home } from "../../i18n/home.js";
+import { localizePath } from "../../i18n/utils.js";
+import logo from "../../assets/logo-associacio.png";
+
+interface Props {
+  lang: "va" | "es";
+}
+const { lang } = Astro.props;
+const c = home[lang].associacio;
+---
+
+<section class="asociacion">
+  <div class="asociacion__contenedor">
+    <div class="asociacion__logo">
+      <Image
+        src={logo}
+        alt={c.logoAlt}
+        widths={[140, 200, 400]}
+        sizes="(min-width: 900px) 200px, 140px"
+      />
+    </div>
+
+    <div class="asociacion__cuerpo">
+      <div class="asociacion__cabecera">
+        <div class="asociacion__intro">
+          <span class="asociacion__antetitulo">{c.eyebrow}</span>
+          <h2 class="asociacion__titulo">{c.title}</h2>
+          <p class="asociacion__texto">{c.text}</p>
+        </div>
+        <a
+          class="boton boton--oscuro asociacion__accion"
+          href={localizePath(lang, "associacio")}
+        >
+          {c.cta}
+        </a>
+      </div>
+
+      <ul class="pilares">
+        {
+          c.pilars.map((p) => (
+            <li class="pilar">
+              <h3 class="pilar__titulo">{p.titol}</h3>
+              <p class="pilar__texto">{p.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style lang="scss">
+  @use "../../styles/abstracts" as *;
+
+  .asociacion {
+    background: #fff;
+    border-block: 1px solid $linea;
+    padding-block: 48px;
+
+    @include desde("md") {
+      padding-block: 56px;
+    }
+  }
+  .asociacion__contenedor {
+    @include contenedor;
+    display: grid;
+    gap: 28px;
+
+    @include desde("md") {
+      grid-template-columns: 240px 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+    @include desde("lg") {
+      grid-template-columns: 300px 1fr;
+      gap: 56px;
+    }
+  }
+
+  // ===== Logo =====
+  .asociacion__logo {
+    display: flex;
+    justify-content: center;
+
+    img {
+      display: block;
+      width: 140px;
+      height: auto;
+
+      @include desde("md") {
+        width: 200px;
+      }
+    }
+  }
+
+  // ===== Cabecera: texto y botón =====
+  .asociacion__cabecera {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid $linea-fuerte;
+
+    @include desde("lg") {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 32px;
+    }
+  }
+  .asociacion__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .asociacion__antetitulo {
+    @include antetitulo;
+  }
+  .asociacion__titulo {
+    font-size: clamp(1.625rem, 3.5vw, 1.875rem);
+    line-height: 1.15;
+  }
+  .asociacion__texto {
+    font-size: 1rem;
+    line-height: 1.55;
+    color: $tinta-suave;
+    max-width: 560px;
+  }
+  .asociacion__accion {
+    align-self: flex-start;
+    white-space: nowrap;
+
+    @include desde("lg") {
+      align-self: auto;
+    }
+  }
+
+  // ===== Pilares =====
+  .pilares {
+    display: grid;
+    gap: 18px;
+    padding-top: 22px;
+
+    @include desde("sm") {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+  }
+  .pilar {
+    border-left: 4px solid;
+    padding-left: 14px;
+
+    &:nth-child(1) {
+      border-color: $senyera-azul;
+    }
+    &:nth-child(2) {
+      border-color: $senyera-amarillo;
+    }
+    &:nth-child(3) {
+      border-color: $senyera-rojo;
+    }
+  }
+  .pilar__titulo {
+    margin-bottom: 2px;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .pilar__texto {
+    font-family: $fuente-sans;
+    font-size: 0.875rem;
+    color: $tinta-suave;
+  }
+</style>

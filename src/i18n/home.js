@@ -72,20 +72,17 @@ export const home = {
       epoca: "época",
       temesCta: "Tots els temes →",
     },
-    memoria: {
-      eyebrow: "Associació Cultural · Dénia, la Marina",
-      title: "La memòria valenciana, a l'abast de tots",
-      text: "Des de 2018 treballem a la Marina per la llengua i la cultura valencianes: una revista pròpia, un arxiu obert a tots i activitats al llarg de l'any.",
-      facts: [
-        ["+100", "documents"],
-        ["Revista", "pròpia"],
-        ["2018", "des de"],
+    associacio: {
+      eyebrow: "L'Associació",
+      title: "Des de 2018, a Dénia",
+      text: "Continuem la faena de Roc Chabàs: rescatar, estudiar i compartir la història valenciana",
+      cta: "Qui som",
+      logoAlt: "Logotip de l'Associació Cultural Roc Chabàs",
+      pilars: [
+        { titol: "Llengua", text: "Normes d'El Puig" },
+        { titol: "Memòria", text: "Documents i arxiu" },
+        { titol: "Cultura", text: "Actes i conferències" },
       ],
-      imageAlt:
-        "Fotografia antiga de Dénia: el castell i el Montgó des del port",
-      caption: "Dénia i el Montgó, el nostre paisatge.",
-      ctaArxiu: "Explora l'arxiu",
-      ctaAssociacio: "Coneix l'associació",
     },
     docs: {
       eyebrow: "Arxiu",
@@ -169,20 +166,17 @@ export const home = {
       epoca: "época",
       temesCta: "Todos los temas →",
     },
-    memoria: {
-      eyebrow: "Asociación Cultural · Dénia, la Marina",
-      title: "La memoria valenciana, al alcance de todos",
-      text: "Desde 2018 trabajamos en la Marina por la lengua y la cultura valencianas: una revista propia, un archivo abierto a todos y actividades a lo largo del año.",
-      facts: [
-        ["+100", "documentos"],
-        ["Revista", "propia"],
-        ["2018", "desde"],
+    associacio: {
+      eyebrow: "La Asociación",
+      title: "Desde 2018, en Dénia",
+      text: "Continuamos la labor de Roque Chabás: rescatar, estudiar y compartir la história valenciana",
+      cta: "Quiénes somos",
+      logoAlt: "Logotipo de la Associació Cultural Roc Chabàs",
+      pilars: [
+        { titol: "Lengua", text: "Normes d'El Puig" },
+        { titol: "Memoria", text: "Documentos y archivo" },
+        { titol: "Cultura", text: "Actos y conferencias" },
       ],
-      imageAlt:
-        "Fotografía antigua de Dénia: el castillo y el Montgó desde el puerto",
-      caption: "Dénia y el Montgó, nuestro paisaje.",
-      ctaArxiu: "Explora el archivo",
-      ctaAssociacio: "Conoce la asociación",
     },
     docs: {
       eyebrow: "Archivo",
