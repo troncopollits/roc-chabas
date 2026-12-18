@@ -1,0 +1,302 @@
+---
+import { Image } from "astro:assets";
+import { home } from "../../i18n/home.js";
+import { localizePath } from "../../i18n/utils.js";
+
+import postal from "../../assets/denia-antiga/postal-explanada.jpg";
+import mongo from "../../assets/hero/etimologia-del-monte-mongo-portada.jpg";
+import baixLaMar from "../../assets/denia-antiga/barri-de-baix-la-mar.jpg";
+import parePere from "../../assets/denia-antiga/pare-pere.jpg";
+
+interface Props {
+  lang: "va" | "es";
+}
+const { lang } = Astro.props;
+const c = home[lang].deniaAntiga;
+
+// Cada tarjeta de home.js indica su imagen con una clave
+const imatges = { mongo, baixLaMar, parePere };
+---
+
+<section class="denia-antigua">
+  <Image
+    class="denia-antigua__fondo"
+    src={postal}
+    alt={c.imatgeAlt}
+    widths={[800, 1400, 1760]}
+    sizes="100vw"
+  />
+
+  <div class="denia-antigua__contenedor">
+    <div class="denia-antigua__intro">
+      <span class="denia-antigua__antetitulo">{c.eyebrow}</span>
+      <h2 class="denia-antigua__titulo">{c.title}</h2>
+      <p class="denia-antigua__texto">{c.text}</p>
+      <a class="boton boton--claro" href={localizePath(lang, "denia-antiga")}>
+        {c.cta}
+      </a>
+    </div>
+
+    <ul class="denia-antigua__rejilla">
+      {
+        c.targetes.map((t) => (
+          <li>
+            <a class="tarjeta" href={localizePath(lang, t.ruta)}>
+              <Image
+                class="tarjeta__imagen"
+                src={imatges[t.imatge]}
+                alt=""
+                widths={[300, 600]}
+                sizes="(min-width: 1200px) 280px, (min-width: 600px) 45vw, 50vw"
+              />
+              <span class="tarjeta__cuerpo">
+                <span class="tarjeta__tipo">{t.tipus}</span>
+                <span class="tarjeta__titulo">{t.titol}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a class="coleccion" href={localizePath(lang, c.coleccio.ruta)}>
+          <span>
+            <span class="coleccion__tipo">{c.coleccio.tipus}</span>
+            <span class="coleccion__titulo">{c.coleccio.titol}</span>
+          </span>
+          <span class="coleccion__enlace">{c.coleccio.cta} →</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <p class="denia-antigua__fuente">{c.font}</p>
+</section>
+
+<style lang="scss">
+  @use "../../styles/abstracts" as *;
+
+  .denia-antigua {
+    position: relative;
+    overflow: hidden;
+    background: $tierra;
+    color: $papel;
+
+    // Velo oscuro: en móvil de arriba abajo, en escritorio de izquierda a derecha
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1; // encima de la postal
+      background: linear-gradient(
+        180deg,
+        rgba($tierra, 0.75) 0%,
+        rgba($tierra, 0.92) 55%,
+        rgba($tierra, 0.97) 100%
+      );
+
+      @include desde("md") {
+        background: linear-gradient(
+          90deg,
+          rgba($tierra, 0.94) 0%,
+          rgba($tierra, 0.82) 42%,
+          rgba($tierra, 0.35) 100%
+        );
+      }
+    }
+  }
+
+  // La postal ocupa todo el fondo
+  .denia-antigua__fondo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 40%;
+    opacity: 0.55;
+    filter: sepia(0.2);
+  }
+
+  .denia-antigua__contenedor {
+    @include contenedor;
+    position: relative;
+    z-index: 2; // encima del velo
+    padding-block: 64px 72px;
+
+    @include desde("md") {
+      padding-block: 96px 88px;
+    }
+  }
+
+  // ===== Texto y botón =====
+  .denia-antigua__intro {
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .denia-antigua__antetitulo {
+    @include antetitulo;
+    color: $dorado;
+  }
+  .denia-antigua__titulo {
+    margin: 0;
+    color: $papel;
+    font-size: 2.25rem;
+    line-height: 1.05;
+
+    @include desde("md") {
+      font-size: 3.25rem;
+    }
+  }
+  .denia-antigua__texto {
+    margin: 0;
+    color: $crema;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+
+    @include desde("md") {
+      font-size: 1.25rem;
+    }
+  }
+
+  // ===== Tarjetas =====
+  .denia-antigua__rejilla {
+    list-style: none;
+    margin: 40px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+
+    @include desde("md") {
+      margin-top: 64px;
+      gap: 20px;
+    }
+    @include desde("lg") {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    li {
+      display: flex; // las tarjetas ocupan toda la altura de la fila
+    }
+  }
+
+  .tarjeta {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: $papel;
+    background: rgba($papel, 0.07);
+    border: 1px solid rgba($papel, 0.18);
+    transition: background-color 0.2s;
+
+    &:hover {
+      background: rgba($papel, 0.14);
+    }
+  }
+  .tarjeta__imagen {
+    display: block;
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    object-position: 50% 15%;
+    background: #fff;
+
+    @include desde("md") {
+      height: 150px;
+    }
+  }
+  .tarjeta__cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+
+    @include desde("md") {
+      padding: 14px 16px;
+    }
+  }
+  .tarjeta__tipo,
+  .coleccion__tipo {
+    display: block;
+    font-family: $fuente-sans;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $dorado;
+  }
+  .tarjeta__titulo {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.25;
+
+    @include desde("md") {
+      font-size: 1.0625rem;
+    }
+  }
+
+  // ===== Colección: tarjeta de pergamino =====
+  .coleccion {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 14px;
+    text-decoration: none;
+    background: $pergamino;
+    border: 1px solid $pergamino-fuerte;
+
+    @include desde("md") {
+      padding: 20px 18px;
+    }
+  }
+  .coleccion__tipo {
+    color: $sepia;
+  }
+  .coleccion__titulo {
+    display: block;
+    margin-top: 8px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: $tierra;
+
+    @include desde("md") {
+      font-size: 1.3125rem;
+    }
+  }
+  .coleccion__enlace {
+    font-family: $fuente-sans;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: $verde-mar;
+  }
+
+  // ===== Fuente de la fotografía, pegada abajo =====
+  .denia-antigua__fuente {
+    position: absolute;
+    z-index: 2;
+    left: 20px;
+    right: 20px;
+    bottom: 14px;
+    margin: 0;
+    font-family: $fuente-sans;
+    font-size: 0.625rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba($papel, 0.75);
+
+    @include desde("md") {
+      left: auto;
+      right: 24px;
+      font-size: 0.6875rem;
+      letter-spacing: 0.22em;
+      white-space: nowrap;
+    }
+  }
+</style>
