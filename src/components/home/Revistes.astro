@@ -1,10 +1,14 @@
 ---
 import { sanity } from "../../lib/sanity";
 import { revistesPortada } from "../../lib/queries";
+import { home } from "../../i18n/home.js";
+import { localizePath } from "../../i18n/utils.js";
+
 interface Props {
   lang: "va" | "es";
 }
 const { lang } = Astro.props;
+const c = home[lang].revistes;
 
 const revistes = await sanity.fetch(revistesPortada);
 
@@ -17,10 +21,12 @@ const senseNumeros = revistes.filter((r) => r.numeros.length === 0);
   <div class="revistas__contenedor">
     <header class="revistas__cabecera">
       <div>
-        <span class="revistas__antetitulo">Les nostres revistes</span>
-        <h2 class="revistas__titulo">Publicacions de l'Associació</h2>
+        <span class="revistas__antetitulo">{c.eyebrow}</span>
+        <h2 class="revistas__titulo">{c.title}</h2>
       </div>
-      <a class="revistas__enlace" href="/revistes">Totes les revistes →</a>
+      <a class="revistas__enlace" href={localizePath(lang, "revistes")}>
+        {c.cta} →
+      </a>
     </header>
 
     <div class="revistas__rejilla">
@@ -36,7 +42,7 @@ const senseNumeros = revistes.filter((r) => r.numeros.length === 0);
               <a href={ultim.pdf} class="revista__portada">
                 <img
                   src={`${ultim.portada}?w=400&auto=format`}
-                  alt={`Portada de ${r.nom}, ${ultim.nomEdicio}`}
+                  alt={`${c.portada} ${r.nom}, ${ultim.nomEdicio}`}
                   width="200"
                   height="283"
                   loading="lazy"
@@ -48,9 +54,9 @@ const senseNumeros = revistes.filter((r) => r.numeros.length === 0);
                 <h3 class="revista__nombre">{r.nom}</h3>
                 {r.lema && <p class="revista__lema">{r.lema}</p>}
                 <hr />
-                <span class="revista__mini">Últim número</span>
+                <span class="revista__mini">{c.ultim}</span>
                 <p class="revista__edicion">
-                  {ultim.numero && `Núm. ${ultim.numero} · `}
+                  {ultim.numero && `${c.num} ${ultim.numero} · `}
                   {ultim.nomEdicio}
                 </p>
                 {ultim.titular && (
@@ -58,17 +64,20 @@ const senseNumeros = revistes.filter((r) => r.numeros.length === 0);
                 )}
                 <div class="revista__botones">
                   <a href={ultim.pdf} class="boton boton--oscuro">
-                    Llegir
+                    {c.llegir}
                   </a>
-                  <a href={`/revistes/${r.slug}`} class="boton boton--contorno">
-                    Tots els números
+                  <a
+                    href={localizePath(lang, `revistes/${r.slug}`)}
+                    class="boton boton--contorno"
+                  >
+                    {c.tots}
                   </a>
                 </div>
               </div>
 
               {anteriors.length > 0 && (
                 <div class="revista__anteriores">
-                  <span class="revista__mini">Anteriors</span>
+                  <span class="revista__mini">{c.anteriors}</span>
                   {anteriors.map((n) => (
                     <a href={n.pdf}>
                       <img
@@ -91,8 +100,7 @@ const senseNumeros = revistes.filter((r) => r.numeros.length === 0);
     {
       senseNumeros.map((r) => (
         <p class="revistas__nota">
-          La <strong>{r.nom}</strong> apareixerà ací quan es pugen els seus
-          números.
+          La <strong>{r.nom}</strong> {c.pendent}
         </p>
       ))
     }
