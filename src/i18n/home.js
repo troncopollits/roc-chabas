@@ -227,6 +227,7 @@ export const home = {
       num: "Núm.",
       portada: "Portada de",
       pendent: "aparecerá aquí cuando se suban sus números.",
+      prueba: "Prueba",
     },
     arxiu: {
       eyebrow: "Del archivo",
