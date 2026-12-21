@@ -1,6 +1,5 @@
 ---
 import { mainNav } from "../data/navigation.js";
-import { languages } from "../i18n/ui.js";
 import {
   useTranslations,
   localizePath,
@@ -92,8 +91,8 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
   <div class="menu-movil" id="menu-movil" hidden>
     <ul>
       {
-        mainNav.map((item) => (
-          <li style={`--i: ${item}`}>
+        mainNav.map((item, i) => (
+          <li style={`--i: ${i}`}>
             <a href={localizePath(lang, item.path)} class="menu-movil__enlace">
               {t(item.key)} <span aria-hidden="true">→</span>
             </a>
@@ -105,18 +104,6 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
       href={`${localizePath(lang, "participa")}?opcio=soci`}
       class="boton boton--acento">{t("header.cta")}</a
     >
-    <div class="menu-movil__idiomas">
-      {
-        Object.entries(languages).map(([code, name]) => (
-          <a
-            href={localizePath(code, currentPath)}
-            aria-current={code === lang ? "true" : undefined}
-          >
-            {name}
-          </a>
-        ))
-      }
-    </div>
   </div>
 </header>
 
@@ -377,23 +364,6 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
     font-weight: 600;
     span {
       color: $dorado;
-    }
-  }
-  .menu-movil__idiomas {
-    display: flex;
-    gap: 8px;
-    font-family: $fuente-sans;
-    font-weight: 700;
-    a {
-      padding: 10px 12px;
-      border-radius: $radio;
-      text-decoration: none;
-      color: $papel;
-      border: 1px solid rgba($papel, 0.35);
-      &[aria-current="true"] {
-        background: $papel;
-        color: $azul-mar;
-      }
     }
   }
 </style>
