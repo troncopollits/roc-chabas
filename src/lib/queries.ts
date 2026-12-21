@@ -40,3 +40,14 @@ export const arxiuPortada = `{
     "total": count(*[_type == "documentArxiu" && autorisacio == "si" && references(^._id)])
   }
 }`;
+
+// $hui es la fecha de hoy (AAAA-MM-DD); se la pasamos desde el componente
+export const activitatsPortada = `{
+  "proxima": *[_type == "activitat" && data >= $hui] | order(data asc)[0] {
+    _id, titol, "slug": slug.current, data, lloc, hora
+  },
+  "anteriors": *[_type == "activitat" && data < $hui] | order(data desc)[0...3] {
+    _id, titol, "slug": slug.current, data,
+    "tipus": tipusActivitat[0]->{ nomVa, nomEs }
+  }
+}`;

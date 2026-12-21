@@ -1,152 +1,294 @@
 ---
+import { sanity } from "../../lib/sanity";
+import { activitatsPortada } from "../../lib/queries";
 import { home } from "../../i18n/home.js";
 import { localizePath } from "../../i18n/utils.js";
-import { activitatsDemo as a } from "../../data/home-demo.js";
 
 interface Props {
   lang: "va" | "es";
 }
 const { lang } = Astro.props;
 const c = home[lang].activitats;
-const url = localizePath(lang, "activitats");
+
+// Fecha de hoy en formato AAAA-MM-DD (el mismo que guarda Sanity)
+const hui = new Date().toISOString().slice(0, 10);
+const { proxima, anteriors } = await sanity.fetch(activitatsPortada, { hui });
+
+// "2024-05-31" → "31 maig 2024". Partimos el texto para no liarnos con zonas horarias
+function dataLlarga(iso) {
+  const [any, mes, dia] = iso.split("-").map(Number);
+  return `${dia} ${c.mesos[mes - 1]} ${any}`;
+}
+// "2027-04-24" → "Dissabte"
+function diaSetmana(iso) {
+  const [any, mes, dia] = iso.split("-").map(Number);
+  return c.dies[new Date(any, mes - 1, dia).getDay()];
+}
+const nom = (etiqueta) => (lang === "es" && etiqueta?.nomEs) || etiqueta?.nomVa;
+const enllac = (slug) => localizePath(lang, `activitats/${slug}`);
 ---
 
 <section class="actividades">
-  <a href={url} class="proxima">
-    <span class="proxima__fecha">
-      <strong>{a.next.day}</strong>
-      <span>{a.next.month[lang]}</span>
-    </span>
-    <span class="proxima__info">
-      <span class="proxima__etiqueta">{c.next}</span>
-      <span class="proxima__titulo">{a.next.title[lang]}</span>
-      <span class="proxima__lugar">{a.next.place}</span>
-    </span>
-  </a>
+  <div class="actividades__contenedor">
+    <header class="actividades__cabecera">
+      <div>
+        <span class="actividades__antetitulo">{c.eyebrow}</span>
+        <h2 class="actividades__titulo">{c.title}</h2>
+      </div>
+      <a class="actividades__enlace" href={localizePath(lang, "activitats")}>
+        {c.cta} →
+      </a>
+    </header>
 
-  <div class="recientes">
-    <span class="recientes__etiqueta">{c.recent}</span>
-    <ul>
+    <div class="actividades__lista">
       {
-        a.recent.map((item) => (
-          <li>
-            <a href={url}>
-              <span class="recientes__mes">{item.month[lang]}</span>
-              <span class="recientes__titulo">{item.title[lang]}</span>
-            </a>
-          </li>
+        proxima && (
+          <a
+            class="fila fila--proxima"
+            href={enllac(proxima.slug)}
+            data-fins={proxima.data}
+          >
+            <span class="fila__fecha">{dataLlarga(proxima.data)}</span>
+            <span class="fila__titulo">
+              {proxima.titol}
+              <small class="fila__detalle">
+                {[diaSetmana(proxima.data), proxima.hora, proxima.lloc]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </small>
+            </span>
+            <span class="fila__marca">{c.proxima}</span>
+          </a>
+        )
+      }
+      {
+        anteriors.map((a) => (
+          <a class="fila" href={enllac(a.slug)}>
+            <span class="fila__fecha">{dataLlarga(a.data)}</span>
+            <span class="fila__titulo">{a.titol}</span>
+            {a.tipus && <span class="fila__tipo">{nom(a.tipus)}</span>}
+          </a>
         ))
       }
-    </ul>
-    <a href={url} class="recientes__todas">{c.all} →</a>
+    </div>
+
+    <p class="actividades__subtitulo">{c.cadaAny}</p>
+    <div class="actividades__citas">
+      {
+        c.cites.map((cita) => (
+          <article class="cita">
+            <span class="cita__mes">{cita.mes}</span>
+            <div>
+              <h3 class="cita__titulo">{cita.titol}</h3>
+              <p class="cita__texto">{cita.text}</p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
   </div>
 </section>
+
+<script>
+  // La web se construye una vez; si la "próxima" ya ha pasado, la ocultamos
+  // en el navegador. "sv" da la fecha local en formato AAAA-MM-DD.
+  const hui = new Date().toLocaleDateString("sv");
+  document.querySelectorAll<HTMLElement>("[data-fins]").forEach((fila) => {
+    if (fila.dataset.fins! < hui) fila.hidden = true;
+  });
+</script>
 
 <style lang="scss">
   @use "../../styles/abstracts" as *;
 
-  .actividades {
+  .actividades__contenedor {
     @include contenedor;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    padding-bottom: 52px;
+    padding-block: 56px 64px;
+
     @include desde("md") {
-      flex-direction: row;
-      padding-bottom: 88px;
+      padding-block: 72px 80px;
     }
   }
 
-  .proxima {
-    flex: 1.6;
+  // ===== Cabecera =====
+  .actividades__cabecera {
     display: flex;
-    align-items: center;
-    gap: 24px;
-    background: $tinta;
-    color: $papel;
-    border-radius: $radio;
-    padding: 24px;
-    text-decoration: none;
-    @include desde("md") {
-      padding: 40px;
-      gap: 32px;
-    }
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin-bottom: 24px;
   }
-  .proxima__fecha {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    border: 1px solid rgba($papel, 0.4);
-    border-radius: $radio;
-    padding: 12px 18px;
-    strong {
-      font-size: 2.75rem;
-      font-weight: 600;
-      line-height: 1;
-    }
-    span {
-      font-family: $fuente-sans;
-      font-size: 0.75rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-  }
-  .proxima__info {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .proxima__etiqueta {
+  .actividades__antetitulo {
     @include antetitulo;
-    color: $dorado;
   }
-  .proxima__titulo {
-    font-size: 1.625rem;
-    font-weight: 600;
-    line-height: 1.15;
+  .actividades__titulo {
+    margin: 10px 0 0;
+    font-size: 1.875rem;
+
+    @include desde("md") {
+      font-size: 2.125rem;
+    }
   }
-  .proxima__lugar {
+  .actividades__enlace {
     font-family: $fuente-sans;
-    font-size: 0.875rem;
-    color: $linea;
+    font-weight: 700;
+    color: $azul-mar;
+    text-decoration: none;
+    border-bottom: 1.5px solid $dorado;
+    padding-bottom: 2px;
   }
 
-  .recientes {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  // ===== Lista =====
+  .actividades__lista {
+    border-top: 1px solid $linea-fuerte;
   }
-  .recientes__etiqueta {
-    @include antetitulo;
-    margin-bottom: 8px;
-  }
-  .recientes li a {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+
+  // Móvil: fecha y tipo arriba, título debajo
+  .fila {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
     padding-block: 14px;
     border-bottom: 1px solid $linea;
     text-decoration: none;
     color: $tinta;
-    &:hover .recientes__titulo {
+
+    // display: grid anula el atributo hidden; lo devolvemos
+    &[hidden] {
+      display: none;
+    }
+    &:hover .fila__titulo {
       color: $verde-mar;
     }
+
+    @include desde("md") {
+      grid-template-columns: 170px 1fr 220px;
+      gap: 24px;
+      align-items: center;
+      padding-block: 18px;
+    }
   }
-  .recientes__mes {
+  .fila__fecha {
+    font-family: $fuente-sans;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: $verde-mar;
+
+    @include desde("md") {
+      font-size: 0.9375rem;
+    }
+  }
+  .fila__titulo {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    transition: color 0.2s;
+
+    @include desde("md") {
+      grid-column: auto;
+      grid-row: auto;
+      font-size: 1.1875rem;
+    }
+  }
+  .fila__tipo {
+    font-family: $fuente-sans;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $tinta-suave;
+    text-align: right;
+  }
+
+  // La próxima: fondo verde claro y borde a la izquierda
+  .fila--proxima {
+    background: $verde-niebla;
+    border-left: 4px solid $verde-mar;
+    margin-inline: -4px;
+    padding-inline: 14px;
+
+    .fila__fecha {
+      color: $tinta;
+    }
+
+    @include desde("md") {
+      margin-inline: -22px -18px;
+      padding-inline: 18px;
+    }
+  }
+  .fila__detalle {
+    display: block;
+    margin-top: 4px;
+    font-family: $fuente-sans;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: $tinta-suave;
+  }
+  .fila__marca {
+    justify-self: end;
+    align-self: start;
+    font-family: $fuente-sans;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: $verde-mar;
+    color: #fff;
+    padding: 5px 10px;
+
+    @include desde("md") {
+      align-self: center;
+    }
+  }
+
+  // ===== Cada any =====
+  .actividades__subtitulo {
+    @include antetitulo;
+    color: $tinta-suave;
+    margin: 32px 0 10px;
+
+    @include desde("md") {
+      margin-top: 36px;
+    }
+  }
+  .actividades__citas {
+    display: grid;
+    gap: 12px;
+
+    @include desde("md") {
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+  }
+  .cita {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 18px 20px;
+    background: #fff;
+    border: 1px solid $linea;
+  }
+  .cita__mes {
+    min-width: 70px;
+    padding-top: 3px;
+    font-family: $fuente-sans;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $dorado-oscuro;
+  }
+  .cita__titulo {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .cita__texto {
+    margin: 4px 0 0;
     font-family: $fuente-sans;
     font-size: 0.875rem;
     color: $tinta-suave;
-  }
-  .recientes__titulo {
-    font-size: 1.25rem;
-    font-weight: 600;
-    transition: color 0.2s;
-  }
-  .recientes__todas {
-    font-family: $fuente-sans;
-    font-weight: 700;
-    text-decoration: none;
-    padding-top: 14px;
   }
 </style>
