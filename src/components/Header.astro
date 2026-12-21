@@ -6,6 +6,8 @@ import {
   localizePath,
   getPathWithoutLang,
 } from "../i18n/utils.js";
+import { Image } from "astro:assets";
+import logo from "../assets/logo-associacio.png";
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
@@ -14,8 +16,15 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
 
 <header class="cabecera">
   <div class="cabecera__contenedor">
-    <a href="/" class="logo">
-      <span class="logo__sello">RC</span>
+    <a href={localizePath(lang, "")} class="logo">
+      <Image
+        class="logo__imagen"
+        src={logo}
+        alt=""
+        widths={[44, 52, 104]}
+        sizes="(min-width: 900px) 52px, 44px"
+        loading="eager"
+      />
       <span class="logo__texto">
         <span class="logo__pequeno">Associació Cultural</span>
         <span class="logo__nombre">Roc Chabàs · la Marina</span>
@@ -184,16 +193,16 @@ const currentPath = getPathWithoutLang(Astro.url.pathname);
     text-decoration: none;
     color: $tinta;
   }
-  .logo__sello {
+  .logo__imagen {
+    flex-shrink: 0; // que no se aplaste si falta espacio en móvil
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    border: 1.5px solid $verde-mar;
-    color: $verde-mar;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
+
+    @include desde("md") {
+      width: 52px;
+      height: 52px;
+    }
   }
   .logo__texto {
     display: flex;
