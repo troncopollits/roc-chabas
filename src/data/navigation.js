@@ -1,7 +1,7 @@
 export const mainNav = [
   { key: "nav.associacio", path: "associacio" },
   { key: "nav.rocChabas", path: "roc-chabas" },
-  { key: "nav.revista", path: "revista" },
+  { key: "nav.revistes", path: "revistes" },
   { key: "nav.arxiu", path: "arxiu" },
   { key: "nav.activitats", path: "activitats" },
   { key: "nav.contacte", path: "contacte" },
@@ -12,7 +12,7 @@ export const footerNav = [
   {
     key: "footer.arxiu",
     links: [
-      { key: "footer.revistes", path: "revistes" },
+      { key: "nav.revistes", path: "revistes" },
       { key: "footer.documents", path: "arxiu" },
       { key: "footer.personages", path: "personages" },
       { key: "footer.deniaAntiga", path: "denia-antiga" },
