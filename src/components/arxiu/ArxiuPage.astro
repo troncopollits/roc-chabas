@@ -126,7 +126,13 @@ const fitxa = (doc) => localizePath(lang, `arxiu/${doc.slug}`);
   </header>
 
   <div class="archivo-pagina__contenedor archivo-pagina__cuerpo">
-    <aside class="filtros" aria-label={c.filtres}>
+    <aside class="filtros" id="filtros" aria-label={c.filtres}>
+      <div class="filtros__cabecera">
+        <span class="filtros__titulo">{c.filtres}</span>
+        <button type="button" class="filtros__cerrar" aria-label={c.tancar}>
+          ✕
+        </button>
+      </div>
       {
         families.map((f) => (
           <details
@@ -175,7 +181,21 @@ const fitxa = (doc) => localizePath(lang, `arxiu/${doc.slug}`);
           </details>
         ))
       }
+      <div class="filtros__pie">
+        <button type="button" class="filtros__netejar">{c.netejar}</button>
+        <button
+          type="button"
+          class="filtros__ver"
+          data-vore={c.vore}
+          data-documents={c.documents}
+        >
+          {c.vore}
+          {documents.length}
+          {c.documents}
+        </button>
+      </div>
     </aside>
+    <div class="velo" hidden></div>
 
     <section class="resultados" aria-live="polite">
       <div class="resultados__barra">
@@ -196,6 +216,15 @@ const fitxa = (doc) => localizePath(lang, `arxiu/${doc.slug}`);
           >
           </div>
         </div>
+        <button
+          type="button"
+          class="boton-filtros"
+          aria-controls="filtros"
+          aria-expanded="false"
+        >
+          {c.filtres}
+          <span data-num-filtres></span>
+        </button>
         <label class="resultados__orden">
           {c.ordena}
           <select name="ordre">
@@ -267,6 +296,30 @@ const fitxa = (doc) => localizePath(lang, `arxiu/${doc.slug}`);
           ))
         }
       </ul>
+
+      <div class="sin-resultados" hidden>
+        <h2 class="sin-resultados__titulo">{c.buit.titol}</h2>
+        <p class="sin-resultados__texto">{c.buit.text}</p>
+        <div class="sin-resultados__acciones">
+          <button
+            type="button"
+            class="boton boton--contorno"
+            data-llevar-ultim
+            data-text={c.buit.llevar}
+          >
+            {c.buit.llevar}
+          </button>
+          <button type="button" class="boton boton--acento" data-netejar-tot>
+            {c.buit.tots}
+          </button>
+        </div>
+        <p class="sin-resultados__colabora">
+          {c.buit.pregunta}{" "}
+          <a href={`${localizePath(lang, "participa")}?opcio=colabora`}>
+            {c.buit.colabora}
+          </a>
+        </p>
+      </div>
 
       <div class="carrega" data-carrega hidden>
         <p
@@ -396,6 +449,9 @@ const fitxa = (doc) => localizePath(lang, `arxiu/${doc.slug}`);
           : `${boto.dataset.vore} (${ambResultats})`;
       }
       if (busca) busca.hidden = !completa;
+
+      // Si toda la familia se queda sin opciones, fuera también su título
+      fam.hidden = ambResultats === 0;
     });
   }
 
@@ -432,6 +488,7 @@ const fitxa = (doc) => localizePath(lang, `arxiu/${doc.slug}`);
       chip.setAttribute("aria-label", `${activos.dataset.llevar}: ${nom}`);
       chip.addEventListener("click", () => {
         c.checked = false;
+        marcatge.splice(marcatge.indexOf(c), 1);
         aplicar();
       });
       activos.append(chip);
@@ -441,12 +498,7 @@ const fitxa = (doc) => localizePath(lang, `arxiu/${doc.slug}`);
       netejar.type = "button";
       netejar.className = "activos__netejar";
       netejar.textContent = activos.dataset.netejar!;
-      netejar.addEventListener("click", () => {
-        casillas.forEach((c) => (c.checked = false));
-        campo.value = "";
-        cerca = [];
-        aplicar();
-      });
+      netejar.addEventListener("click", netejarTot);
       activos.append(netejar);
     }
   }
@@ -484,6 +536,46 @@ const fitxa = (doc) => localizePath(lang, `arxiu/${doc.slug}`);
     history.replaceState(null, "", url);
   }
 
+  // ===== Cajón de filtros (móvil) y estado sin resultados =====
+
+  const panel = document.querySelector<HTMLElement>("#filtros")!;
+  const velo = document.querySelector<HTMLElement>(".velo")!;
+  const botoFiltres =
+    document.querySelector<HTMLButtonElement>(".boton-filtros")!;
+  const numFiltres = document.querySelector<HTMLElement>("[data-num-filtres]")!;
+  const botoVore = panel.querySelector<HTMLButtonElement>(".filtros__ver")!;
+  const sinResultats = document.querySelector<HTMLElement>(".sin-resultados")!;
+  const botoUltim = sinResultats.querySelector<HTMLButtonElement>(
+    "[data-llevar-ultim]"
+  )!;
+
+  // Casillas en el orden en que se marcaron, para saber cuál fue la última
+  const marcatge: HTMLInputElement[] = [];
+
+  function obrirPanel() {
+    panel.classList.add("es-abierto");
+    velo.hidden = false;
+    botoFiltres.setAttribute("aria-expanded", "true");
+    document.documentElement.style.overflow = "hidden"; // la página no se mueve detrás
+    panel.querySelector<HTMLButtonElement>(".filtros__cerrar")!.focus();
+  }
+  function tancarPanel() {
+    if (!panel.classList.contains("es-abierto")) return;
+    panel.classList.remove("es-abierto");
+    velo.hidden = true;
+    botoFiltres.setAttribute("aria-expanded", "false");
+    document.documentElement.style.overflow = "";
+    botoFiltres.focus(); // el foco vuelve a donde estaba
+  }
+
+  function netejarTot() {
+    casillas.forEach((c) => (c.checked = false));
+    marcatge.length = 0;
+    campo.value = "";
+    cerca = [];
+    aplicar();
+  }
+
   function mostrar() {
     const sel = seleccio();
 
@@ -502,6 +594,20 @@ const fitxa = (doc) => localizePath(lang, `arxiu/${doc.slug}`);
 
     // "Mostrant 24 de 38" y el botón, solo si quedan por mostrar
     carrega.hidden = passen.length <= quants;
+
+    // Botón "Filtres (2)" y "Vore 38 documents" del cajón
+    const nFiltres = [...casillas].filter((c) => c.checked).length;
+    numFiltres.textContent = nFiltres > 0 ? `(${nFiltres})` : "";
+    botoVore.textContent = `${botoVore.dataset.vore} ${passen.length} ${botoVore.dataset.documents}`;
+
+    // Sin resultados: el mensaje y qué filtro quitar primero
+    sinResultats.hidden = passen.length > 0;
+    const ultima = marcatge.at(-1);
+    const nomUltim = ultima
+      ? ultima.closest("label")!.querySelector(".filtro__nombre")!.textContent
+      : campo.value.trim() && `«${campo.value.trim()}»`;
+    botoUltim.hidden = !nomUltim;
+    botoUltim.textContent = `${botoUltim.dataset.text} (${nomUltim})`;
     mostrant.textContent = `${mostrant.dataset.text} ${quants} ${mostrant.dataset.de} ${passen.length}`;
 
     actualitzarFamilies(sel);
@@ -676,7 +782,42 @@ const fitxa = (doc) => localizePath(lang, `arxiu/${doc.slug}`);
 
   // ===== Eventos =====
 
-  casillas.forEach((c) => c.addEventListener("change", aplicar));
+  casillas.forEach((c) =>
+    c.addEventListener("change", () => {
+      // Apunta el orden en que se marcan las casillas
+      const i = marcatge.indexOf(c);
+      if (i >= 0) marcatge.splice(i, 1);
+      if (c.checked) marcatge.push(c);
+      aplicar();
+    })
+  );
+
+  botoFiltres.addEventListener("click", obrirPanel);
+  panel
+    .querySelector(".filtros__cerrar")!
+    .addEventListener("click", tancarPanel);
+  botoVore.addEventListener("click", tancarPanel);
+  velo.addEventListener("click", tancarPanel);
+  panel
+    .querySelector(".filtros__netejar")!
+    .addEventListener("click", netejarTot);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") tancarPanel();
+  });
+
+  // Sin resultados: quitar el último filtro o todos
+  botoUltim.addEventListener("click", () => {
+    const ultima = marcatge.pop();
+    if (ultima) ultima.checked = false;
+    else {
+      campo.value = "";
+      cerca = [];
+    }
+    aplicar();
+  });
+  sinResultats
+    .querySelector("[data-netejar-tot]")!
+    .addEventListener("click", netejarTot);
 
   ordre.addEventListener("change", () => {
     ordenar();
@@ -714,7 +855,10 @@ const fitxa = (doc) => localizePath(lang, `arxiu/${doc.slug}`);
   // Marca las casillas y el orden que vienen en la dirección
   const params = new URLSearchParams(location.search);
   casillas.forEach((c) => {
-    if (params.getAll(PARAMS[c.name]).includes(c.value)) c.checked = true;
+    if (params.getAll(PARAMS[c.name]).includes(c.value)) {
+      c.checked = true;
+      marcatge.push(c);
+    }
   });
   campo.value = params.get("q") ?? "";
   cerca = paraules();
@@ -871,21 +1015,140 @@ const fitxa = (doc) => localizePath(lang, `arxiu/${doc.slug}`);
   }
 
   // ===== Panel de filtros =====
+  // Móvil: cajón que sube desde abajo. Escritorio: panel fijo a la izquierda
   .filtros {
-    align-self: start;
-    padding: 8px 18px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 120; // por encima de la cabecera (100)
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 0 20px;
     background: $pergamino;
-    border: 1px solid $pergamino-fuerte;
+    border-top: 1px solid $pergamino-fuerte;
+    box-shadow: 0 -12px 32px rgba($tinta, 0.25);
     font-family: $fuente-sans;
+    transform: translateY(100%);
+    visibility: hidden;
+    transition:
+      transform 0.25s ease,
+      visibility 0.25s;
 
-    // Escritorio: se queda fijo al hacer scroll, con scroll propio si es muy alto
+    &.es-abierto {
+      transform: none;
+      visibility: visible;
+    }
+
     @include desde("md") {
       position: sticky;
       top: 108px; // debajo de la cabecera fija (84 px) + 24 px
+      z-index: auto;
+      align-self: start;
       max-height: calc(100vh - 132px);
-      overflow-y: auto;
       padding: 12px 20px;
+      border: 1px solid $pergamino-fuerte;
+      box-shadow: none;
+      transform: none;
+      visibility: visible;
+      transition: none;
     }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .filtros {
+      transition: none;
+    }
+  }
+
+  // Cabecera y pie del cajón: solo en móvil, pegados arriba y abajo al hacer scroll
+  .filtros__cabecera,
+  .filtros__pie {
+    position: sticky;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    background: $pergamino;
+
+    @include desde("md") {
+      display: none;
+    }
+  }
+  .filtros__cabecera {
+    top: 0;
+    justify-content: space-between;
+    padding-block: 16px 8px;
+    border-bottom: 1px solid $pergamino-fuerte;
+  }
+  .filtros__titulo {
+    font-family: $fuente-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: $tinta;
+  }
+  .filtros__cerrar {
+    width: 44px; // tamaño cómodo para el dedo
+    height: 44px;
+    border: 0;
+    background: none;
+    font-size: 1.25rem;
+    color: $tinta;
+    cursor: pointer;
+  }
+  .filtros__pie {
+    bottom: 0;
+    gap: 10px;
+    padding-block: 12px 16px;
+    border-top: 1px solid $pergamino-fuerte;
+
+    button {
+      flex: 1;
+      padding: 13px 10px;
+      font: 700 0.9375rem $fuente-sans;
+      cursor: pointer;
+    }
+  }
+  .filtros__netejar {
+    border: 1.5px solid $azul-mar;
+    background: #fff;
+    color: $azul-mar;
+  }
+  .filtros__ver {
+    border: 1.5px solid $verde-mar;
+    background: $verde-mar;
+    color: #fff;
+  }
+
+  // Fondo oscuro detrás del cajón
+  .velo {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    background: rgba($tinta, 0.45);
+
+    &[hidden] {
+      display: none;
+    }
+    @include desde("md") {
+      display: none;
+    }
+  }
+
+  // Botón que abre el cajón: solo en móvil
+  .boton-filtros {
+    padding: 9px 16px;
+    border: 1.5px solid $azul-mar;
+    background: #fff;
+    font: 700 0.9375rem $fuente-sans;
+    color: $azul-mar;
+    cursor: pointer;
+
+    @include desde("md") {
+      display: none;
+    }
+  }
+
+  .filtro[hidden] {
+    display: none;
   }
   .filtro {
     padding-block: 12px;
@@ -1191,6 +1454,56 @@ const fitxa = (doc) => localizePath(lang, `arxiu/${doc.slug}`);
 
     &:hover {
       text-decoration: underline;
+    }
+  }
+
+  // ===== Sin resultados =====
+  .sin-resultados {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 56px 20px 64px;
+    text-align: center;
+    background: #fff;
+    border: 1px dashed $linea-fuerte;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+  .sin-resultados__titulo {
+    margin: 0;
+    font-size: 1.5rem;
+
+    @include desde("md") {
+      font-size: 1.625rem;
+    }
+  }
+  .sin-resultados__texto {
+    margin: 0;
+    max-width: 460px;
+    font: 1rem/1.6 $fuente-sans;
+    color: $tinta-suave;
+  }
+  .sin-resultados__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+
+    [hidden] {
+      display: none;
+    }
+  }
+  .sin-resultados__colabora {
+    margin: 0;
+    font: 0.875rem $fuente-sans;
+    color: $tinta-suave;
+
+    a {
+      font-weight: 700;
+      color: $azul-mar;
     }
   }
 
