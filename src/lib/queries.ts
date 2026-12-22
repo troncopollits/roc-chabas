@@ -51,3 +51,25 @@ export const activitatsPortada = `{
     "tipus": tipusActivitat[0]->{ nomVa, nomEs }
   }
 }`;
+
+// Página /arxiu: todos los documentos publicables, con sus etiquetas
+export const arxiuPagina = `*[_type == "documentArxiu" && autorisacio == "si"]
+  | order(_createdAt desc) {
+    _id,
+    _createdAt,
+    titol,
+    "slug": slug.current,
+    any,
+    idioma,
+    resum,
+    paraulesClau,
+    "autor": autor->nom,
+    "portada": portada.asset->url,
+    "pdf": pdf.asset->url,
+    "midaPdf": pdf.asset->size,
+    "tipus": tipus->{ "slug": slug.current, nomVa, nomEs },
+    "temes": temes[]->{ "slug": slug.current, nomVa, nomEs },
+    "llocs": llocs[]->{ "slug": slug.current, nomVa, nomEs },
+    "persones": persones[]->{ "slug": slug.current, nomVa, nomEs },
+    "epoques": epoques[]->{ "slug": slug.current, nomVa, nomEs }
+  }`;

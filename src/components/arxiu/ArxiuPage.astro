@@ -1,0 +1,1245 @@
+---
+import { Image } from "astro:assets";
+import { sanity } from "../../lib/sanity";
+import { arxiuPagina } from "../../lib/queries";
+import { arxiu } from "../../i18n/arxiu.js";
+import { localizePath } from "../../i18n/utils.js";
+import logo from "../../assets/logo-associacio.png";
+
+interface Props {
+  lang: "va" | "es";
+}
+const { lang } = Astro.props;
+const c = arxiu[lang];
+
+const documents = await sanity.fetch(arxiuPagina);
+
+// Nombre de una etiqueta en el idioma de la página (valenciano de reserva)
+const nom = (e) => (lang === "es" && e?.nomEs) || e?.nomVa;
+
+// Etiquetas de un documento para una familia, siempre como array
+function etiquetes(doc, familia) {
+  if (familia === "tipus") return doc.tipus ? [doc.tipus] : [];
+  if (familia === "idioma")
+    return [{ slug: doc.idioma, nomVa: c.idiomes[doc.idioma] }];
+  return doc[familia] ?? [];
+}
+
+// Cuenta cuántos documentos tiene cada etiqueta de una familia
+// y las ordena de más a menos usada
+function comptar(familia) {
+  const mapa = new Map();
+  for (const doc of documents) {
+    for (const e of etiquetes(doc, familia)) {
+      const actual = mapa.get(e.slug) ?? {
+        slug: e.slug,
+        nom: nom(e),
+        total: 0,
+      };
+      actual.total++;
+      mapa.set(e.slug, actual);
+    }
+  }
+  return [...mapa.values()].sort(
+    (a, b) => b.total - a.total || a.nom.localeCompare(b.nom)
+  );
+}
+
+// Orden del panel, cuáles empiezan abiertas y cuáles muestran todo
+const families = [
+  { clau: "temes", obert: true, totes: true },
+  { clau: "llocs", obert: true },
+  { clau: "persones", obert: false },
+  { clau: "epoques", obert: true },
+  { clau: "tipus", obert: false },
+  { clau: "idioma", obert: false },
+].map((f) => ({ ...f, ...c.families[f.clau], opcions: comptar(f.clau) }));
+
+const LIMIT = 5; // opciones visibles antes de "Vore tots"
+const BUSCADOR = 15; // a partir de cuántas aparece el buscador interno
+
+// 2345678 bytes → "2,2 MB"
+function mida(bytes) {
+  if (!bytes) return "";
+  const mb = bytes / 1024 / 1024;
+  return mb >= 1
+    ? `${mb.toFixed(1).replace(".", ",")} MB`
+    : `${Math.round(bytes / 1024)} KB`;
+}
+
+// Texto en el que buscará el buscador: título, autor, resumen y etiquetas
+function textCerca(doc) {
+  const noms = ["temes", "llocs", "persones", "epoques"].flatMap((f) =>
+    etiquetes(doc, f).map(nom)
+  );
+  return [doc.titol, doc.autor, doc.resum, ...(doc.paraulesClau ?? []), ...noms]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+}
+
+const slugs = (doc, familia) =>
+  etiquetes(doc, familia)
+    .map((e) => e.slug)
+    .join(" ");
+const fitxa = (doc) => localizePath(lang, `arxiu/${doc.slug}`);
+---
+
+<div class="archivo-pagina">
+  <header class="archivo-pagina__cabecera">
+    <div class="archivo-pagina__contenedor">
+      <span class="archivo-pagina__antetitulo">{c.eyebrow}</span>
+      <h1 class="archivo-pagina__titulo">{c.title}</h1>
+      <p class="archivo-pagina__intro">{c.intro}</p>
+      <div class="buscador-zona">
+        <form
+          class="buscador"
+          role="search"
+          action={localizePath(lang, "arxiu")}
+        >
+          <input
+            class="buscador__campo"
+            type="search"
+            name="q"
+            placeholder={c.cerca}
+            aria-label={c.cerca}
+            autocomplete="off"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="sugeriments"
+          />
+          <button class="buscador__boton" type="submit">{c.buscar}</button>
+        </form>
+        <div
+          class="sugerencias"
+          id="sugeriments"
+          role="listbox"
+          hidden
+          data-etiquetes={c.sugeriments.etiquetes}
+          data-documents={c.sugeriments.documents}
+          data-tots={c.sugeriments.tots}
+        >
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="archivo-pagina__contenedor archivo-pagina__cuerpo">
+    <aside class="filtros" aria-label={c.filtres}>
+      {
+        families.map((f) => (
+          <details
+            class="filtro"
+            open={f.obert}
+            data-familia={f.clau}
+            data-totes={f.totes ? "si" : undefined}
+          >
+            <summary class="filtro__titulo">{f.titol}</summary>
+            {!f.totes && f.opcions.length > BUSCADOR && (
+              <input
+                class="filtro__busca"
+                type="search"
+                placeholder={`${c.filtra} ${f.titol.toLowerCase()}…`}
+                hidden
+              />
+            )}
+            <ul class="filtro__lista">
+              {f.opcions.map((o, i) => (
+                <li
+                  class:list={[
+                    "filtro__opcion",
+                    { "filtro__opcion--extra": !f.totes && i >= LIMIT },
+                  ]}
+                  data-slug={o.slug}
+                  data-total={o.total}
+                >
+                  <label>
+                    <input type="checkbox" name={f.clau} value={o.slug} />
+                    <span class="filtro__nombre">{o.nom}</span>
+                    <span class="filtro__total">{o.total}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            {!f.totes && f.opcions.length > LIMIT && (
+              <button
+                type="button"
+                class="filtro__mas"
+                data-vore={f.vore}
+                data-menys={c.voreMenys}
+              >
+                {f.vore} ({f.opcions.length})
+              </button>
+            )}
+          </details>
+        ))
+      }
+    </aside>
+
+    <section class="resultados" aria-live="polite">
+      <div class="resultados__barra">
+        <div class="resultados__estado">
+          <p
+            class="resultados__total"
+            data-total={documents.length}
+            data-de={c.de}
+          >
+            <strong data-comptador>{documents.length}</strong>{" "}
+            {c.documents}
+          </p>
+          <div
+            class="activos"
+            data-activos
+            data-netejar={c.netejarTot}
+            data-llevar={c.llevar}
+          >
+          </div>
+        </div>
+        <label class="resultados__orden">
+          {c.ordena}
+          <select name="ordre">
+            {
+              Object.entries(c.ordres).map(([valor, text]) => (
+                <option value={valor}>{text}</option>
+              ))
+            }
+          </select>
+        </label>
+      </div>
+
+      <ul class="rejilla">
+        {
+          documents.map((doc) => (
+            <li
+              class="documento"
+              data-temes={slugs(doc, "temes")}
+              data-llocs={slugs(doc, "llocs")}
+              data-persones={slugs(doc, "persones")}
+              data-epoques={slugs(doc, "epoques")}
+              data-tipus={slugs(doc, "tipus")}
+              data-idioma={doc.idioma}
+              data-any={doc.any ?? ""}
+              data-creat={doc._createdAt}
+              data-titol={doc.titol}
+              data-text={textCerca(doc)}
+            >
+              <a class="documento__portada" href={fitxa(doc)} tabindex="-1">
+                {doc.portada ? (
+                  <img
+                    src={`${doc.portada}?w=400&auto=format`}
+                    alt=""
+                    width="200"
+                    height="283"
+                    loading="lazy"
+                  />
+                ) : (
+                  <span class="documento__sin-portada">
+                    <Image src={logo} alt="" widths={[64, 128]} sizes="64px" />
+                    {nom(doc.tipus)}
+                  </span>
+                )}
+              </a>
+              <p class="documento__meta">
+                {[nom(doc.tipus), doc.any, doc.idioma === "es" && c.enCastella]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+              <h2 class="documento__titulo">
+                <a href={fitxa(doc)}>{doc.titol}</a>
+              </h2>
+              {doc.autor && <p class="documento__autor">{doc.autor}</p>}
+              <div class="documento__acciones">
+                <a
+                  class="documento__pdf"
+                  href={doc.pdf}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={`${c.obrirPdf} ${doc.titol}`}
+                >
+                  PDF <small>· {mida(doc.midaPdf)}</small>
+                </a>
+                <a class="documento__fitxa" href={fitxa(doc)}>
+                  {c.fitxa} →
+                </a>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="carrega" data-carrega hidden>
+        <p
+          class="carrega__texto"
+          data-mostrant
+          data-text={c.mostrant}
+          data-de={c.de}
+        >
+        </p>
+        <button type="button" class="carrega__boton">{c.carregar}</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  // Nombre de cada familia en la dirección: ?tema=historia&lloc=denia
+  const PARAMS: Record<string, string> = {
+    temes: "tema",
+    llocs: "lloc",
+    persones: "persona",
+    epoques: "epoca",
+    tipus: "tipus",
+    idioma: "idioma",
+  };
+  const LIMIT = 5; // opciones visibles antes de "Vore tots"
+  const PAGINA = 24; // documentos que se muestran cada vez
+  let quants = PAGINA;
+
+  const casillas = document.querySelectorAll<HTMLInputElement>(
+    ".filtro input[type=checkbox]"
+  );
+  const families = document.querySelectorAll<HTMLDetailsElement>(".filtro");
+  const docs = document.querySelectorAll<HTMLElement>(".documento");
+  const rejilla = document.querySelector<HTMLElement>(".rejilla")!;
+  const total = document.querySelector<HTMLElement>(".resultados__total")!;
+  const comptador = document.querySelector<HTMLElement>("[data-comptador]")!;
+  const activos = document.querySelector<HTMLElement>("[data-activos]")!;
+  const ordre =
+    document.querySelector<HTMLSelectElement>("select[name=ordre]")!;
+  const carrega = document.querySelector<HTMLElement>("[data-carrega]")!;
+  const mostrant = document.querySelector<HTMLElement>("[data-mostrant]")!;
+  const botoCarrega = carrega.querySelector<HTMLButtonElement>("button")!;
+
+  const campo = document.querySelector<HTMLInputElement>(".buscador__campo")!;
+  const sugerencias = document.querySelector<HTMLElement>("#sugeriments")!;
+  const opcions = document.querySelectorAll<HTMLLIElement>(".filtro__opcion");
+
+  // "Dénia" → "denia": sin acentos ni mayúsculas, para comparar textos
+  const normalitzar = (text: string) =>
+    text
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+
+  // El texto de búsqueda de cada documento, normalizado una sola vez
+  docs.forEach((d) => (d.dataset.text = normalitzar(d.dataset.text ?? "")));
+
+  // Palabras buscadas: "Baix la mar" → ["baix", "la", "mar"]
+  let cerca: string[] = [];
+  const paraules = () => normalitzar(campo.value).split(/\s+/).filter(Boolean);
+  let nResultats = docs.length;
+
+  // ===== Filtrar =====
+
+  // Las casillas marcadas, agrupadas por familia: { temes: ["historia"], ... }
+  function seleccio() {
+    const sel: Record<string, string[]> = {};
+    casillas.forEach((c) => {
+      if (c.checked) (sel[c.name] ??= []).push(c.value);
+    });
+    return sel;
+  }
+
+  // Dentro de una familia basta con una (O); entre familias, todas (Y)
+  // y, si hay búsqueda, tienen que aparecer todas las palabras
+  function compleix(doc: HTMLElement, sel: Record<string, string[]>) {
+    if (!cerca.every((p) => doc.dataset.text!.includes(p))) return false;
+    return Object.entries(sel).every(([familia, valors]) => {
+      const delDoc = (doc.dataset[familia] ?? "").split(" ");
+      return valors.some((v) => delDoc.includes(v));
+    });
+  }
+
+  // Recalcula los números de cada etiqueta, oculta las que darían 0
+  // y decide cuáles caben antes de "Vore tots"
+  function actualitzarFamilies(sel: Record<string, string[]>) {
+    families.forEach((fam) => {
+      const clau = fam.dataset.familia!;
+
+      // Para contar una familia se ignoran sus propias casillas:
+      // así, marcar "Història" no deja a "Costums" a 0
+      const { [clau]: _, ...selAltres } = sel;
+      const base = [...docs].filter((d) => compleix(d, selAltres));
+
+      const completa = fam.classList.contains("es-completo");
+      const senseLimit = completa || fam.dataset.totes !== undefined;
+      const busca = fam.querySelector<HTMLInputElement>(".filtro__busca");
+      const text = normalitzar(busca?.value ?? "");
+      let ambResultats = 0;
+
+      fam.querySelectorAll<HTMLLIElement>(".filtro__opcion").forEach((li) => {
+        const slug = li.dataset.slug!;
+        const casilla = li.querySelector("input")!;
+        const n = base.filter((d) =>
+          (d.dataset[clau] ?? "").split(" ").includes(slug)
+        ).length;
+        li.querySelector(".filtro__total")!.textContent = String(n);
+
+        const buida = n === 0 && !casilla.checked;
+        const coincideix =
+          !text || normalitzar(li.textContent ?? "").includes(text);
+        if (!buida) ambResultats++;
+
+        li.hidden = buida || !coincideix;
+        li.classList.toggle(
+          "filtro__opcion--extra",
+          !senseLimit && !buida && ambResultats > LIMIT
+        );
+      });
+
+      const boto = fam.querySelector<HTMLButtonElement>(".filtro__mas");
+      if (boto) {
+        boto.hidden = ambResultats <= LIMIT;
+        boto.textContent = completa
+          ? boto.dataset.menys!
+          : `${boto.dataset.vore} (${ambResultats})`;
+      }
+      if (busca) busca.hidden = !completa;
+    });
+  }
+
+  // Chips de filtros activos, cada uno con su ✕, y "Netejar tot"
+  function pintarActius() {
+    activos.innerHTML = "";
+    const marcades = [...casillas].filter((c) => c.checked);
+
+    // La búsqueda también sale como chip: «baix» ✕
+    if (cerca.length > 0) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "activo";
+      chip.textContent = `«${campo.value.trim()}» ✕`;
+      chip.setAttribute(
+        "aria-label",
+        `${activos.dataset.llevar}: ${campo.value.trim()}`
+      );
+      chip.addEventListener("click", () => {
+        campo.value = "";
+        cerca = [];
+        aplicar();
+      });
+      activos.append(chip);
+    }
+    marcades.forEach((c) => {
+      const nom = c
+        .closest("label")!
+        .querySelector(".filtro__nombre")!.textContent;
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "activo";
+      chip.textContent = `${nom} ✕`;
+      chip.setAttribute("aria-label", `${activos.dataset.llevar}: ${nom}`);
+      chip.addEventListener("click", () => {
+        c.checked = false;
+        aplicar();
+      });
+      activos.append(chip);
+    });
+    if (marcades.length > 0 || cerca.length > 0) {
+      const netejar = document.createElement("button");
+      netejar.type = "button";
+      netejar.className = "activos__netejar";
+      netejar.textContent = activos.dataset.netejar!;
+      netejar.addEventListener("click", () => {
+        casillas.forEach((c) => (c.checked = false));
+        campo.value = "";
+        cerca = [];
+        aplicar();
+      });
+      activos.append(netejar);
+    }
+  }
+
+  // ===== Ordenar =====
+
+  const any = (d: HTMLElement) => Number(d.dataset.any) || null;
+  const ORDRES: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+    recents: (a, b) => b.dataset.creat!.localeCompare(a.dataset.creat!),
+    // Los documentos sin año van siempre al final
+    antics: (a, b) => (any(a) ?? Infinity) - (any(b) ?? Infinity),
+    nous: (a, b) => (any(b) ?? -Infinity) - (any(a) ?? -Infinity),
+    titol: (a, b) => a.dataset.titol!.localeCompare(b.dataset.titol!, "ca"),
+  };
+
+  // Recoloca los documentos en la rejilla: append mueve, no copia
+  function ordenar() {
+    const llista = [...docs].sort(ORDRES[ordre.value]);
+    rejilla.append(...llista);
+  }
+
+  // ===== Pintar =====
+
+  // Guarda filtros y orden en la dirección sin recargar la página
+  function guardarUrl(sel: Record<string, string[]>) {
+    const url = new URL(location.href);
+    Object.values(PARAMS).forEach((p) => url.searchParams.delete(p));
+    Object.entries(sel).forEach(([familia, valors]) =>
+      valors.forEach((v) => url.searchParams.append(PARAMS[familia], v))
+    );
+    if (cerca.length > 0) url.searchParams.set("q", campo.value.trim());
+    else url.searchParams.delete("q");
+    if (ordre.value === "recents") url.searchParams.delete("ordre");
+    else url.searchParams.set("ordre", ordre.value);
+    history.replaceState(null, "", url);
+  }
+
+  function mostrar() {
+    const sel = seleccio();
+
+    // En el orden actual de la rejilla, los que cumplen los filtros
+    const enOrdre = rejilla.querySelectorAll<HTMLElement>(".documento");
+    const passen = [...enOrdre].filter((doc) => compleix(doc, sel));
+    enOrdre.forEach((doc) => (doc.hidden = true));
+    passen.slice(0, quants).forEach((doc) => (doc.hidden = false));
+
+    nResultats = passen.length;
+    const n = docs.length;
+    comptador.textContent =
+      passen.length === n
+        ? String(n)
+        : `${passen.length} ${total.dataset.de} ${n}`;
+
+    // "Mostrant 24 de 38" y el botón, solo si quedan por mostrar
+    carrega.hidden = passen.length <= quants;
+    mostrant.textContent = `${mostrant.dataset.text} ${quants} ${mostrant.dataset.de} ${passen.length}`;
+
+    actualitzarFamilies(sel);
+    pintarActius();
+    guardarUrl(sel);
+  }
+
+  // Al cambiar un filtro o el orden se vuelve a la primera tanda
+  function aplicar() {
+    quants = PAGINA;
+    mostrar();
+  }
+
+  // ===== Sugerencias del buscador =====
+
+  let accions: (() => void)[] = []; // qué hace cada sugerencia
+  let activa = -1; // la marcada con las flechas
+
+  function tancar() {
+    sugerencias.hidden = true;
+    campo.setAttribute("aria-expanded", "false");
+    campo.removeAttribute("aria-activedescendant");
+    activa = -1;
+  }
+
+  function grup(titol: string) {
+    const el = document.createElement("div");
+    el.className = "sugerencias__grupo";
+    el.setAttribute("role", "presentation");
+    el.textContent = titol;
+    sugerencias.append(el);
+  }
+
+  function opcio(text: string, detall: string, accio: () => void, extra = "") {
+    const el = document.createElement("div");
+    el.id = `sug-${accions.length}`;
+    el.className = `sugerencia ${extra}`;
+    el.setAttribute("role", "option");
+    const nom = document.createElement("span");
+    nom.textContent = text;
+    const det = document.createElement("small");
+    det.textContent = detall;
+    el.append(nom, det);
+    // mousedown + preventDefault: si no, el campo pierde el foco y se cierra antes del clic
+    el.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      accio();
+    });
+    sugerencias.append(el);
+    accions.push(accio);
+  }
+
+  function pintarSugeriments() {
+    const q = campo.value.trim();
+    const nq = normalitzar(q);
+    if (nq.length < 2) return tancar();
+
+    sugerencias.innerHTML = "";
+    accions = [];
+    activa = -1;
+
+    // Etiquetas cuyo nombre contiene lo escrito, las más usadas primero
+    const etiquetes = [...opcions]
+      .filter((li) =>
+        normalitzar(li.querySelector(".filtro__nombre")!.textContent!).includes(
+          nq
+        )
+      )
+      .sort((a, b) => Number(b.dataset.total) - Number(a.dataset.total))
+      .slice(0, 5);
+    if (etiquetes.length > 0) {
+      grup(sugerencias.dataset.etiquetes!);
+      etiquetes.forEach((li) => {
+        const fam = li.closest<HTMLDetailsElement>(".filtro")!;
+        const familia = fam.querySelector("summary")!.textContent!;
+        const nom = li.querySelector(".filtro__nombre")!.textContent!;
+        opcio(nom, `${familia} · ${li.dataset.total}`, () => {
+          li.querySelector("input")!.checked = true;
+          campo.value = "";
+          cerca = [];
+          tancar();
+          aplicar();
+        });
+      });
+    }
+
+    // Documentos cuyo título contiene lo escrito
+    const titols = [...docs]
+      .filter((d) => normalitzar(d.dataset.titol!).includes(nq))
+      .slice(0, 4);
+    if (titols.length > 0) {
+      grup(sugerencias.dataset.documents!);
+      titols.forEach((d) => {
+        const enllac = d.querySelector<HTMLAnchorElement>(
+          ".documento__titulo a"
+        )!;
+        const meta = d.querySelector(".documento__meta")!.textContent!;
+        opcio(d.dataset.titol!, meta, () => (location.href = enllac.href));
+      });
+    }
+
+    // Al final: ver todos los resultados (ya están filtrados debajo)
+    const tots = sugerencias.dataset
+      .tots!.replace("{n}", String(nResultats))
+      .replace("{q}", q);
+    opcio(
+      `${tots} →`,
+      "",
+      () => {
+        tancar();
+        document
+          .querySelector(".resultados")!
+          .scrollIntoView({ behavior: "smooth" });
+      },
+      "sugerencia--todos"
+    );
+
+    sugerencias.hidden = false;
+    campo.setAttribute("aria-expanded", "true");
+  }
+
+  // Flechas para moverse, Intro para elegir, Escape para cerrar
+  function marcar(i: number) {
+    const els = sugerencias.querySelectorAll<HTMLElement>("[role=option]");
+    els.forEach((el) => el.classList.remove("es-activa"));
+    activa = (i + els.length) % els.length; // da la vuelta al llegar al final
+    els[activa].classList.add("es-activa");
+    campo.setAttribute("aria-activedescendant", els[activa].id);
+  }
+
+  campo.addEventListener("keydown", (e) => {
+    if (sugerencias.hidden) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      marcar(activa + 1);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      marcar(activa - 1);
+    } else if (e.key === "Enter" && activa >= 0) {
+      e.preventDefault();
+      accions[activa]();
+    } else if (e.key === "Escape") {
+      tancar();
+    }
+  });
+
+  // Espera a que se deje de escribir 150 ms antes de filtrar
+  let espera: ReturnType<typeof setTimeout>;
+  campo.addEventListener("input", () => {
+    clearTimeout(espera);
+    espera = setTimeout(() => {
+      cerca = paraules();
+      aplicar();
+      pintarSugeriments();
+    }, 150);
+  });
+
+  // Intro sin sugerencia marcada: no recarga, solo cierra y baja a los resultados
+  campo.form!.addEventListener("submit", (e) => {
+    e.preventDefault();
+    // Si Intro llega antes de los 150 ms, filtra ya y cancela la espera,
+    // que si no volvería a abrir las sugerencias después de cerrarlas
+    clearTimeout(espera);
+    cerca = paraules();
+    aplicar();
+    tancar();
+    document
+      .querySelector(".resultados")!
+      .scrollIntoView({ behavior: "smooth" });
+  });
+  campo.addEventListener("blur", tancar);
+
+  // ===== Eventos =====
+
+  casillas.forEach((c) => c.addEventListener("change", aplicar));
+
+  ordre.addEventListener("change", () => {
+    ordenar();
+    aplicar();
+  });
+
+  botoCarrega.addEventListener("click", () => {
+    const primerNou = quants; // posición del primer documento nuevo
+    quants += PAGINA;
+    mostrar();
+    // Lleva el foco al primer documento nuevo (para teclado y lectores)
+    const visibles = rejilla.querySelectorAll<HTMLElement>(
+      ".documento:not([hidden])"
+    );
+    visibles[primerNou]
+      ?.querySelector<HTMLAnchorElement>(".documento__titulo a")
+      ?.focus();
+  });
+
+  // "Vore tots" / "Vore menys"
+  families.forEach((fam) => {
+    const boto = fam.querySelector<HTMLButtonElement>(".filtro__mas");
+    const busca = fam.querySelector<HTMLInputElement>(".filtro__busca");
+    boto?.addEventListener("click", () => {
+      fam.classList.toggle("es-completo");
+      if (busca && !fam.classList.contains("es-completo")) busca.value = "";
+      actualitzarFamilies(seleccio());
+      if (fam.classList.contains("es-completo")) busca?.focus();
+    });
+    busca?.addEventListener("input", () => actualitzarFamilies(seleccio()));
+  });
+
+  // ===== Al entrar =====
+
+  // Marca las casillas y el orden que vienen en la dirección
+  const params = new URLSearchParams(location.search);
+  casillas.forEach((c) => {
+    if (params.getAll(PARAMS[c.name]).includes(c.value)) c.checked = true;
+  });
+  campo.value = params.get("q") ?? "";
+  cerca = paraules();
+  const ordreUrl = params.get("ordre");
+  if (ordreUrl && ordreUrl in ORDRES) ordre.value = ordreUrl;
+
+  ordenar();
+  aplicar();
+</script>
+
+<style lang="scss">
+  @use "../../styles/abstracts" as *;
+
+  // ===== Cabecera de la página =====
+  .archivo-pagina__contenedor {
+    @include contenedor;
+  }
+  .archivo-pagina__cabecera {
+    padding-block: 40px 28px;
+    border-bottom: 1px solid $linea;
+
+    .archivo-pagina__contenedor {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @include desde("md") {
+      padding-block: 56px 32px;
+    }
+  }
+  .archivo-pagina__antetitulo {
+    @include antetitulo;
+  }
+  .archivo-pagina__titulo {
+    margin: 0;
+    font-size: 2.25rem;
+    line-height: 1.1;
+
+    @include desde("md") {
+      font-size: 2.75rem;
+    }
+  }
+  .archivo-pagina__intro {
+    margin: 0;
+    max-width: 640px;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: $tinta-suave;
+  }
+
+  // ===== Buscador =====
+  .buscador {
+    display: flex;
+    border: 1.5px solid $azul-mar;
+    background: #fff;
+  }
+  .buscador__campo {
+    flex: 1;
+    min-width: 0; // que no empuje el botón fuera en móvil
+    border: 0;
+    padding: 14px 16px;
+    font: 1rem $fuente-sans;
+    color: $tinta;
+    outline: none;
+  }
+  .buscador:focus-within {
+    outline: 3px solid rgba($verde-mar, 0.35);
+    outline-offset: 2px;
+  }
+  .buscador__boton {
+    border: 0;
+    padding-inline: 20px;
+    background: $azul-mar;
+    color: #fff;
+    font: 700 0.9375rem $fuente-sans;
+    cursor: pointer;
+  }
+
+  // ===== Sugerencias del buscador =====
+  .buscador-zona {
+    position: relative;
+    max-width: 640px;
+  }
+  .sugerencias {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    padding-bottom: 4px;
+    background: #fff;
+    border: 1.5px solid $azul-mar;
+    border-top: 0;
+    box-shadow: 0 14px 30px rgba($tinta, 0.18);
+    font-family: $fuente-sans;
+
+    &[hidden] {
+      display: none;
+    }
+
+    // Las crea el JS: hace falta :global()
+    :global(.sugerencias__grupo) {
+      padding: 10px 16px 4px;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: $tinta-suave;
+    }
+    :global(.sugerencia) {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 16px;
+      font-size: 0.9375rem;
+      color: $tinta;
+      cursor: pointer;
+    }
+    :global(.sugerencia small) {
+      flex-shrink: 0;
+      font-size: 0.8125rem;
+      color: $tinta-suave;
+    }
+    :global(.sugerencia:hover),
+    :global(.sugerencia.es-activa) {
+      background: $verde-niebla;
+    }
+    :global(.sugerencia--todos) {
+      margin-top: 4px;
+      padding-block: 10px;
+      border-top: 1px solid $linea;
+      font-weight: 700;
+      color: $azul-mar;
+    }
+  }
+
+  // ===== Cuerpo: panel + resultados =====
+  // Móvil: uno debajo del otro (el cajón llegará en el paso 7)
+  .archivo-pagina__cuerpo {
+    display: grid;
+    gap: 24px;
+    padding-block: 24px 64px;
+
+    @include desde("md") {
+      grid-template-columns: 240px 1fr;
+      gap: 40px;
+      padding-block: 36px 80px;
+    }
+    @include desde("lg") {
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+    }
+  }
+
+  // ===== Panel de filtros =====
+  .filtros {
+    align-self: start;
+    padding: 8px 18px;
+    background: $pergamino;
+    border: 1px solid $pergamino-fuerte;
+    font-family: $fuente-sans;
+
+    // Escritorio: se queda fijo al hacer scroll, con scroll propio si es muy alto
+    @include desde("md") {
+      position: sticky;
+      top: 108px; // debajo de la cabecera fija (84 px) + 24 px
+      max-height: calc(100vh - 132px);
+      overflow-y: auto;
+      padding: 12px 20px;
+    }
+  }
+  .filtro {
+    padding-block: 12px;
+    border-bottom: 1px solid $pergamino-fuerte;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+  .filtro__titulo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    list-style: none; // quita el triángulo por defecto
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $sepia;
+
+    &::-webkit-details-marker {
+      display: none; // el triángulo en Safari
+    }
+    &::after {
+      content: "+";
+      font-size: 1.125rem;
+      letter-spacing: 0;
+      color: $verde-mar;
+    }
+    .filtro[open] > &::after {
+      content: "−";
+    }
+  }
+  .filtro__lista {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+  }
+  .filtro__opcion label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-block: 5px;
+    font-size: 0.9375rem;
+    color: $tinta;
+    cursor: pointer;
+  }
+  .filtro__opcion input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: $verde-mar;
+  }
+  .filtro__total {
+    margin-left: auto;
+    font-size: 0.8125rem;
+    color: $tinta-suave;
+  }
+  .filtro__opcion[hidden],
+  .filtro__mas[hidden] {
+    display: none !important; // las que darían 0 resultados
+  }
+  // A partir de la sexta, escondidas hasta pulsar "Vore tots"
+  .filtro__opcion--extra {
+    display: none;
+
+    .filtro.es-completo & {
+      display: block;
+    }
+  }
+  // La lista completa tiene scroll propio para que el panel no crezca sin fin
+  .filtro.es-completo .filtro__lista {
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 4px 10px;
+    background: #fff;
+    border: 1px solid $linea;
+  }
+  .filtro__busca {
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border: 1px solid $linea-fuerte;
+    font: 0.875rem $fuente-sans;
+  }
+  .filtro__mas {
+    margin-top: 6px;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    font: 700 0.875rem $fuente-sans;
+    color: $azul-mar;
+    text-decoration: underline;
+    text-decoration-color: $dorado;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  // Al bajar con scrollIntoView, deja sitio para la cabecera fija (84 px) y un respiro
+  .resultados {
+    scroll-margin-top: 104px;
+  }
+  // ===== Barra de resultados =====
+  .resultados__barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid $linea;
+    font-family: $fuente-sans;
+  }
+  .resultados__total {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: $tinta-suave;
+
+    strong {
+      color: $tinta;
+    }
+  }
+  .resultados__orden {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: $tinta-suave;
+
+    select {
+      padding: 8px 10px;
+      border: 1px solid $linea-fuerte;
+      border-radius: $radio;
+      background: #fff;
+      font: 600 0.875rem $fuente-sans;
+      color: $azul-mar;
+    }
+  }
+
+  // ===== Filtros activos =====
+  .resultados__estado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .activos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    &:empty {
+      display: none;
+    }
+  }
+  // Los chips los crea el JS: sin :global() los estilos con ámbito no les llegan
+  .activos :global(.activo) {
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: $verde-mar;
+    color: #fff;
+    font: 700 0.8125rem $fuente-sans;
+    cursor: pointer;
+
+    &:hover {
+      background: $verde-oscuro;
+    }
+  }
+  .activos :global(.activos__netejar) {
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    font: 700 0.875rem $fuente-sans;
+    color: $azul-mar;
+    text-decoration: underline;
+    text-decoration-color: $dorado;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .activos :global(.activo:focus-visible),
+  .activos :global(.activos__netejar:focus-visible) {
+    outline: 3px solid $verde-mar;
+    outline-offset: 2px;
+  }
+
+  // ===== Rejilla de documentos =====
+  .rejilla {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px 16px;
+
+    @include desde("md") {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 48px 22px;
+    }
+    @include desde("lg") {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 56px 22px;
+    }
+  }
+  .documento {
+    display: flex;
+    flex-direction: column;
+
+    &[hidden] {
+      display: none; // display: flex anula hidden
+    }
+  }
+  .documento__portada {
+    display: block;
+    text-decoration: none;
+    aspect-ratio: 210 / 297; // proporción A4
+    background: #fff;
+    box-shadow: 0 2px 8px rgba($tinta, 0.14);
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top;
+    }
+  }
+  .documento__sin-portada {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: $pergamino;
+    border: 1px solid $pergamino-fuerte;
+    font: 700 0.6875rem $fuente-sans;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $sepia;
+
+    img {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      opacity: 0.85;
+    }
+  }
+  .documento__meta {
+    margin: 12px 0 0;
+    font: 700 0.75rem $fuente-sans;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: $verde-mar;
+  }
+  .documento__titulo {
+    margin: 6px 0 4px;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.25;
+
+    a {
+      color: $tinta;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+  }
+  .documento__autor {
+    margin: 0;
+    font: 0.875rem $fuente-sans;
+    color: $tinta-suave;
+  }
+  // Los botones siempre abajo, aunque el título ocupe más líneas
+  .documento__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: auto;
+    padding-top: 12px;
+    font: 700 0.875rem $fuente-sans;
+  }
+  .documento__pdf {
+    padding: 7px 12px;
+    background: $azul-mar;
+    color: #fff;
+    text-decoration: none;
+    white-space: nowrap;
+
+    small {
+      font-weight: 400;
+      opacity: 0.8;
+    }
+    &:hover {
+      background: $tinta;
+    }
+  }
+  .documento__fitxa {
+    color: $azul-mar;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // ===== Carregar més =====
+  .carrega {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 48px;
+    font-family: $fuente-sans;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+  .carrega__texto {
+    margin: 0;
+    font-size: 0.875rem;
+    color: $tinta-suave;
+  }
+  .carrega__boton {
+    padding: 12px 22px;
+    border: 1.5px solid $azul-mar;
+    background: #fff;
+    color: $azul-mar;
+    font: 700 0.9375rem $fuente-sans;
+    cursor: pointer;
+
+    &:hover {
+      background: $azul-mar;
+      color: #fff;
+    }
+    &:focus-visible {
+      outline: 3px solid $verde-mar;
+      outline-offset: 2px;
+    }
+  }
+
+  // Efecto acordado: el título cambia de color al pasar por el documento
+  .documento:hover .documento__titulo a,
+  .documento__titulo a:focus-visible {
+    color: $verde-mar;
+  }
+  // Foco visible para quien navega con teclado
+  .documento a:focus-visible,
+  .filtro__titulo:focus-visible,
+  .filtro__mas:focus-visible {
+    outline: 3px solid $verde-mar;
+    outline-offset: 2px;
+  }
+</style>
